@@ -1,0 +1,186 @@
+arquitectura del proyecto (MODULAR POR DOMINIOS)
+Nota: los archivos api.py de cada dominio corresponden a la aplicación de un patrón de diseño llamado fachada
+con el objetivo de mantener bajo acoplamiento entre los diferentes dominios
+
+app/
+├── activity/
+│   ├── __init__.py
+│   ├── api.py
+│   ├── dependencies.py
+│   ├── exceptions.py
+│   ├── handlers.py
+│   ├── models.py
+│   ├── permissions.py
+│   ├── repository.py
+│   ├── router.py
+│   ├── schemas.py
+│   ├── service.py
+│   └── subscribers.py
+├── api/
+│   └── v1/
+│       └── api_router.py
+├── auth/
+│   ├── __init__.py
+│   ├── api.py
+│   ├── dependencies.py
+│   ├── exceptions.py
+│   ├── models.py
+│   ├── permissions.py
+│   ├── repository.py
+│   ├── router.py
+│   ├── schemas.py
+│   ├── seeder.py
+│   ├── service.py
+│   └── tokens.py
+├── clients/
+│   ├── __init__.py
+│   ├── api.py
+│   ├── dependencies.py
+│   ├── exceptions.py
+│   ├── models.py
+│   ├── permissions.py
+│   ├── repository.py
+│   ├── router.py
+│   ├── schemas.py
+│   └── service.py
+├── core/
+│   ├── events/
+│   │   ├── base.py
+│   │   ├── interfaces.py
+│   │   └── router.py
+│   ├── rbac/
+│   │   ├── context.py
+│   │   ├── dependencies.py
+│   │   └── permissions.py
+│   ├── __init__.py
+│   ├── config.py
+│   ├── exceptions.py
+│   ├── handlers.py
+│   ├── schemas.py
+│   └── security.py
+├── devices/
+│   ├── __init__.py
+│   ├── api.py
+│   ├── dependencies.py
+│   ├── exceptions.py
+│   ├── models.py
+│   ├── permissions.py
+│   ├── repository.py
+│   ├── router.py
+│   ├── schemas.py
+│   └── service.py
+├── hardening/
+│   ├── benchmarks/
+│   │   ├── cis/
+│   │   │   └── CIS_FortiGate_Benchmark.json
+│   │   └── fortinet_bp/
+│   │       └── Fortinet_Best_Practices.json
+│   ├── engine/
+│   │   ├── __init__.py
+│   │   ├── _helpers.py
+│   │   ├── compatibility.py
+│   │   ├── declarative.py
+│   │   ├── evaluator.py
+│   │   ├── field_resolver.py
+│   │   ├── operators.py
+│   │   ├── partition.py
+│   │   └── pipeline.py
+│   ├── exporters/
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── docx_exporter.py
+│   │   ├── factory.py
+│   │   └── pdf_exporter.py
+│   ├── parsers/
+│   │   ├── __init__.py
+│   │   ├── fortios_conf_parser.py
+│   │   └── topology.py
+│   ├── presentation/
+│   │   ├── catalogs/
+│   │   │   └── fortinet/
+│   │   │       └── es-CO.json
+│   │   ├── __init__.py
+│   │   ├── catalog.py
+│   │   └── presenters.py
+│   ├── services/
+│   │   ├── backup_audit_service.py
+│   │   ├── live_audit_service.py
+│   │   ├── metrics.py
+│   │   ├── profile_admin_service.py
+│   │   ├── report_query_service.py
+│   │   └── rule_resolver.py
+│   ├── strategies/
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   └── registry.py
+│   ├── __init__.py
+│   ├── api.py
+│   ├── dependencies.py
+│   ├── evidence.py
+│   ├── exceptions.py
+│   ├── models.py
+│   ├── permissions.py
+│   ├── repository.py
+│   ├── router.py
+│   ├── schemas.py
+│   ├── seeder.py
+│   └── service.py
+├── infrastructure/
+│   ├── brokers/
+│   │   ├── factory.py
+│   │   ├── redis_consumer.py
+│   │   └── redis_stream.py
+│   ├── cache/
+│   │   └── redis.py
+│   ├── db/
+│   │   ├── database.py
+│   │   ├── init_db.py
+│   │   └── seeder_registry.py
+│   ├── email/
+│   │   ├── templates/
+│   │   │   ├── __init__.py
+│   │   │   ├── password_reset.py
+│   │   │   └── user_approved.py
+│   │   ├── __init__.py
+│   │   ├── factory.py
+│   │   ├── message.py
+│   │   ├── provider.py
+│   │   ├── service.py
+│   │   └── smtp.py
+│   ├── integrations/
+│   │   ├── fortinet/
+│   │   │   ├── normalizers/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base.py
+│   │   │   │   └── network_normalizer.py
+│   │   │   ├── profiles/
+│   │   │   │   ├── fortigate_api_endpoints.json
+│   │   │   │   └── fortigate_entity_sections.json
+│   │   │   ├── __init__.py
+│   │   │   ├── client.py
+│   │   │   ├── fetcher.py
+│   │   │   ├── prober.py
+│   │   │   ├── provider.py
+│   │   │   └── schemas.py
+│   │   ├── base.py
+│   │   ├── exceptions.py
+│   │   ├── factory.py
+│   │   └── schemas.py
+│   └── repositories/
+│       ├── __init__.py
+│       └── base.py
+├── users/
+│   ├── __init__.py
+│   ├── api.py
+│   ├── constants.py
+│   ├── dependencies.py
+│   ├── exceptions.py
+│   ├── models.py
+│   ├── permissions.py
+│   ├── repository.py
+│   ├── router.py
+│   ├── schemas.py
+│   ├── seeder.py
+│   └── service.py
+├── __init__.py
+└── main.py

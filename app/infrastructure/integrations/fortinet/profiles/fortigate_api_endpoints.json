@@ -1,0 +1,278 @@
+{
+  "device_type": "fortigate",
+  "supported_branches": ["6.4", "7.0", "7.2", "7.4", "7.6", "8.0"],
+  "default_branch": "7.2",
+  "entities": {
+    "alertemail/setting": {
+      "endpoint": "cmdb/alertemail/setting",
+      "scope_context": "management",
+      "params": { "include_default": "1" }
+    },
+    "antivirus/profile": {
+      "endpoint": "cmdb/antivirus/profile",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "antivirus/schedule": {
+      "endpoint": "cmdb/system.autoupdate/schedule",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "antivirus/settings": {
+      "endpoint": "cmdb/antivirus/settings",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" },
+      "overrides": {
+        "6.4": { "endpoint": "cmdb/antivirus/heuristic" }
+      }
+    },
+    "application/list": {
+      "endpoint": "cmdb/application/list",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "dnsfilter/profile": {
+      "endpoint": "cmdb/dnsfilter/profile",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "fabric/quarantine": {
+      "endpoint": "cmdb/system/automation-stitch",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "firewall/DoS-policy": {
+      "endpoint": "cmdb/firewall/DoS-policy",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "firewall/local-in-policy": {
+      "endpoint": "cmdb/firewall/local-in-policy",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "firewall/policy": {
+      "endpoint": "cmdb/firewall/policy",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "ips/sensor": {
+      "endpoint": "cmdb/ips/sensor",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "log.disk/setting": {
+      "endpoint": "cmdb/log.disk/setting",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "log/eventfilter": {
+      "endpoint": "cmdb/log/eventfilter",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "log/fortianalyzer": {
+      "endpoint": "cmdb/log.fortianalyzer/setting",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "log/fortianalyzer/setting": {
+      "endpoint": "cmdb/log.fortianalyzer/setting",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "log/memory/setting": {
+      "endpoint": "cmdb/log.memory/setting",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "log/syslog": {
+      "endpoint": "cmdb/log.syslogd/setting",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "log/syslogd/setting": {
+      "endpoint": "cmdb/log.syslogd/setting",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "log/threat-weight": {
+      "endpoint": "cmdb/log/threat-weight",
+      "scope_context": "management",
+      "params": {}
+    },
+    "network/dns": {
+      "endpoint": "cmdb/system/dns",
+      "scope_context": "management",
+      "params": { "include_default": "1" }
+    },
+    "network/interface": {
+      "endpoint": "cmdb/system/interface",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "network/wan_interface": {
+      "endpoint": "cmdb/system/interface",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "network/zone": {
+      "endpoint": "cmdb/system/zone",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "router/static": {
+      "endpoint": "cmdb/router/static",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "system/accprofile": {
+      "endpoint": "cmdb/system/accprofile",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/admin": {
+      "endpoint": "cmdb/system/admin",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/auto-install": {
+      "endpoint": "cmdb/system/auto-install",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/autoupdate/schedule": {
+      "endpoint": "cmdb/system.autoupdate/schedule",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/automation-stitch": {
+      "endpoint": "cmdb/system/automation-stitch",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/central-management": {
+      "endpoint": "cmdb/system/central-management",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/csf": {
+      "endpoint": "cmdb/system/csf",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/dns": {
+      "endpoint": "cmdb/system/dns",
+      "scope_context": "management",
+      "params": { "include_default": "1" }
+    },
+    "system/fortiguard": {
+      "endpoint": "cmdb/system/fortiguard",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/fortisandbox": {
+      "endpoint": "cmdb/system/fortisandbox",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/global": {
+      "endpoint": "cmdb/system/global",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/ha": {
+      "endpoint": "cmdb/system/ha",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/interface": {
+      "endpoint": "cmdb/system/interface",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "system/ntp": {
+      "endpoint": "cmdb/system/ntp",
+      "scope_context": "management",
+      "params": { "include_default": "1" }
+    },
+    "system/password-policy": {
+      "endpoint": "cmdb/system/password-policy",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/sdwan": {
+      "endpoint": "cmdb/system/sdwan",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" },
+      "overrides": {
+        "6.4": { "endpoint": "cmdb/system/virtual-wan-link" }
+      }
+    },
+    "system/session-helper": {
+      "endpoint": "cmdb/system/session-helper",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/settings": {
+      "endpoint": "cmdb/system/settings",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "system/snmp/community": {
+      "endpoint": "cmdb/system.snmp/community",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/snmp/sysinfo": {
+      "endpoint": "cmdb/system.snmp/sysinfo",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/snmp/user": {
+      "endpoint": "cmdb/system.snmp/user",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "system/status": {
+      "endpoint": "monitor/system/status",
+      "scope_context": "chassis",
+      "params": {}
+    },
+    "system/zone": {
+      "endpoint": "cmdb/system/zone",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "user/local": {
+      "endpoint": "cmdb/user/local",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "user/setting": {
+      "endpoint": "cmdb/user/setting",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "vpn.ipsec/phase1-interface": {
+      "endpoint": "cmdb/vpn.ipsec/phase1-interface",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "vpn/ssl/settings": {
+      "endpoint": "cmdb/vpn.ssl/settings",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "vpn/ssl_settings": {
+      "endpoint": "cmdb/vpn.ssl/settings",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "webfilter/profile": {
+      "endpoint": "cmdb/webfilter/profile",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+services:
+  test-db:
+    image: postgres:15-alpine
+    container_name: smart_hardening_postgres_test
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: smart_hardening_test_db
+    ports:
+      - "5433:5432"
+    # tmpfs monta los datos en RAM: las pruebas vuelan y se limpian solas al reiniciar el contenedor
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d smart_hardening_test_db"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  redis_test:
+    image: redis:7-alpine
+    container_name: smart_hardening_redis_test
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10

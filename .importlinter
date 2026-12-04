@@ -1,0 +1,89 @@
+[importlinter]
+root_package = app
+sys_path =
+    .
+
+# Services/repositories are domain-private; ORM models remain importable for mapped relationships.
+[importlinter:contract:auth]
+name = auth: internos protegidos
+type = protected
+protected_modules =
+    app.auth.service
+    app.auth.repository
+allowed_importers =
+    app.auth.*
+
+[importlinter:contract:users]
+name = users: internos protegidos
+type = protected
+protected_modules =
+    app.users.service
+    app.users.repository
+allowed_importers =
+    app.users.*
+
+[importlinter:contract:devices]
+name = devices: internos protegidos
+type = protected
+protected_modules =
+    app.devices.service
+    app.devices.repository
+allowed_importers =
+    app.devices.*
+
+[importlinter:contract:clients]
+name = clients: internos protegidos
+type = protected
+protected_modules =
+    app.clients.service
+    app.clients.repository
+allowed_importers =
+    app.clients.*
+
+[importlinter:contract:audit]
+name = activity: internos protegidos
+type = protected
+protected_modules =
+    app.activity.service
+    app.activity.repository
+allowed_importers =
+    app.activity.*
+
+[importlinter:contract:hardening]
+name = hardening: internos protegidos
+type = protected
+protected_modules =
+    app.hardening.service
+    app.hardening.repository
+    app.hardening.engine
+    app.hardening.strategies
+allowed_importers =
+    app.hardening.*
+
+[importlinter:contract:hardening-persistence]
+name = Hardening: persistencia sin dependencias de otros dominios
+type = forbidden
+source_modules =
+    app.hardening.models
+    app.hardening.repository
+forbidden_modules =
+    app.devices
+    app.clients
+    app.auth
+    app.users
+    app.activity
+allow_indirect_imports = True
+
+# Core aislado de cualquier dominio de negocio
+[importlinter:contract:core]
+name = Core es totalmente agnostico
+type = forbidden
+source_modules =
+    app.core
+forbidden_modules =
+    app.auth
+    app.users
+    app.devices
+    app.clients
+    app.activity
+    app.hardening

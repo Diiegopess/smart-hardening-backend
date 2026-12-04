@@ -1,0 +1,1628 @@
+{
+  "name": "Fortinet Best Practices Benchmark",
+  "code": "FORTINET_BEST_PRACTICES",
+  "standard": "FORTINET_BP",
+  "description": "Catálogo general de endurecimiento y buenas prácticas de Fortinet alineado con fortigate_entity_sections.json para FortiOS 7.0.0 hasta 8.0.x.",
+  "version": "2.1.0",
+  "target_platform": "fortigate",
+  "category": "compliance",
+  "is_system_profile": true,
+  "rules": [
+    {
+      "id": "FORTI-001",
+      "name": "Configure Meaningful Hostname",
+      "description": "Verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica.",
+      "category": "Getting Started & System",
+      "default_severity": "LOW",
+      "scope": "GLOBAL",
+      "target_entity": "system/global",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "hostname",
+            "operator": "not_empty"
+          },
+          {
+            "field": "hostname",
+            "operator": "not_regex_match",
+            "expected": "^(FortiGate|FGT|FG-)"
+          }
+        ],
+        "remediation_cmd": "config system global\n  set hostname \"<corporate_hostname>\"\nend",
+        "rationale": "Un hostname descriptivo identifica el equipo en CLI, SNMP, FortiGate Cloud y clústeres HA sin revelar el modelo exacto de hardware."
+      },
+      "compliance_criterion": "Verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-002",
+      "name": "Enforce NTP Time Synchronization",
+      "description": "Verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos.",
+      "category": "Getting Started & System",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/ntp",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "ntpsync",
+            "operator": "equals",
+            "expected": "enable"
+          },
+          {
+            "any_of": [
+              {
+                "field": "type",
+                "operator": "equals",
+                "expected": "fortiguard"
+              },
+              {
+                "field": "ntpserver",
+                "operator": "not_empty"
+              }
+            ]
+          }
+        ],
+        "remediation_cmd": "config system ntp\n  set ntpsync enable\n  set type fortiguard\nend",
+        "rationale": "La sincronización horaria precisa es indispensable para la correlación de registros en SIEM, túneles IPsec y validación de certificados."
+      },
+      "compliance_criterion": "Verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-003",
+      "name": "Configure Valid DNS Servers",
+      "description": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0.",
+      "category": "Getting Started & System",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/dns",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "primary",
+            "operator": "not_in",
+            "forbidden": [
+              "0.0.0.0",
+              "",
+              null
+            ]
+          },
+          {
+            "field": "secondary",
+            "operator": "not_in",
+            "forbidden": [
+              "0.0.0.0",
+              "",
+              null
+            ]
+          }
+        ],
+        "remediation_cmd": "config system dns\n  set primary <primary_dns_ip>\n  set secondary <secondary_dns_ip>\nend",
+        "rationale": "Garantiza resolución redundante y confiable para consultas de servicios FortiGuard y validación de dominios."
+      },
+      "compliance_criterion": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-004",
+      "name": "Disable Management Services on WAN Interfaces",
+      "description": "Verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas.",
+      "category": "Administrator Access",
+      "default_severity": "CRITICAL",
+      "scope": "VDOM",
+      "target_entity": "network/wan_interface",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "filter": {
+          "field": "role",
+          "operator": "equals",
+          "value": "wan"
+        },
+        "checks": [
+          {
+            "field": "allowaccess",
+            "operator": "disjoint_tokens",
+            "forbidden": [
+              "http",
+              "https",
+              "ssh",
+              "telnet",
+              "snmp",
+              "ping",
+              "radius-acct"
+            ]
+          }
+        ],
+        "remediation_cmd": "config system interface\n  edit \"<wan_interface>\"\n    unselect allowaccess http https ssh telnet snmp ping radius-acct\n  next\nend",
+        "rationale": "Exponer puertos de gestión en interfaces WAN somete al FortiGate a escaneos automatizados y ataques de fuerza bruta."
+      },
+      "compliance_criterion": "Verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-005",
+      "name": "Disable Insecure Management Protocols",
+      "description": "Prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo.",
+      "category": "Administrator Access",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "system/interface",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "checks": [
+          {
+            "field": "allowaccess",
+            "operator": "disjoint_tokens",
+            "forbidden": [
+              "http",
+              "telnet"
+            ]
+          }
+        ],
+        "remediation_cmd": "config system interface\n  edit \"<interface_name>\"\n    unselect allowaccess http telnet\n  next\nend",
+        "rationale": "HTTP y Telnet transmiten credenciales administrativas en texto claro, susceptibles a captura de tráfico."
+      },
+      "compliance_criterion": "Prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-006",
+      "name": "Disable HTTP to HTTPS Redirection",
+      "description": "Verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada.",
+      "category": "Administrator Access",
+      "default_severity": "LOW",
+      "scope": "GLOBAL",
+      "target_entity": "system/global",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "admin-https-redirect",
+            "operator": "equals",
+            "expected": "disable"
+          }
+        ],
+        "remediation_cmd": "config system global\n  set admin-https-redirect disable\nend",
+        "rationale": "Mantener activa la redirección HTTP deja escuchando un servicio sin cifrar que facilita ataques Man-in-the-Middle."
+      },
+      "compliance_criterion": "Verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-007",
+      "name": "Admin Idle Timeout Below 10 Minutes",
+      "description": "Limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos).",
+      "category": "Administrator Access",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/global",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "admintimeout",
+            "operator": "range_inclusive",
+            "expected": [
+              1,
+              9
+            ]
+          }
+        ],
+        "remediation_cmd": "config system global\n  set admintimeout 5\nend",
+        "rationale": "Reduce el riesgo de secuestro de sesiones administrativas en estaciones de trabajo desatendidas."
+      },
+      "compliance_criterion": "Limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos).",
+      "finding_explanation": "Este control evalúa el siguiente requisito: limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos).",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-008",
+      "name": "Use Non-Standard Administrative Ports",
+      "description": "Verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto.",
+      "category": "Administrator Access",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/global",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "admin-port",
+            "operator": "not_in",
+            "forbidden": [
+              80,
+              "80",
+              8080,
+              "8080"
+            ]
+          },
+          {
+            "field": "admin-sport",
+            "operator": "not_in",
+            "forbidden": [
+              443,
+              "443",
+              8443,
+              "8443"
+            ]
+          },
+          {
+            "field": "admin-ssh-port",
+            "operator": "not_in",
+            "forbidden": [
+              22,
+              "22"
+            ]
+          }
+        ],
+        "remediation_cmd": "config system global\n  set admin-port 8082\n  set admin-sport 8445\n  set admin-ssh-port 2222\nend",
+        "rationale": "Evita el escaneo automatizado contra puertos conocidos y previene colisiones con portales de autenticación de usuarios."
+      },
+      "compliance_criterion": "Verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-009",
+      "name": "Disable Default 'admin' Account",
+      "description": "Verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales.",
+      "category": "Administrator Access",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/admin",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "filter": {
+          "field": "name",
+          "operator": "equals",
+          "value": "admin"
+        },
+        "checks": [
+          {
+            "field": "status",
+            "operator": "equals",
+            "expected": "disable"
+          }
+        ],
+        "remediation_cmd": "config system admin\n  edit \"admin\"\n    set status disable\n  next\nend",
+        "rationale": "La cuenta 'admin' por defecto es un vector conocido para ataques de fuerza bruta y credenciales predeterminadas."
+      },
+      "compliance_criterion": "Verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-010",
+      "name": "Restrict Administrator Logins to Trusted Hosts",
+      "description": "Verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1.",
+      "category": "Administrator Access",
+      "default_severity": "HIGH",
+      "scope": "GLOBAL",
+      "target_entity": "system/admin",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "checks": [
+          {
+            "field": "trusthost1",
+            "operator": "not_regex_match",
+            "expected": "^(0\\.0\\.0\\.0.*)?$"
+          }
+        ],
+        "remediation_cmd": "config system admin\n  edit \"<admin_user>\"\n    set trusthost1 <trusted_subnet> <netmask>\n  next\nend",
+        "rationale": "Limitar las direcciones IP autorizadas para autenticación administrativa contiene el riesgo ante credenciales comprometidas."
+      },
+      "compliance_criterion": "Verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-011",
+      "name": "Enforce Least Privilege Admin Profiles",
+      "description": "Verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones.",
+      "category": "Administrator Access",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/admin",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "checks": [
+          {
+            "field": "accprofile",
+            "operator": "not_empty"
+          }
+        ],
+        "remediation_cmd": "config system admin\n  edit \"<admin_user>\"\n    set accprofile \"<least_privilege_profile>\"\n  next\nend",
+        "rationale": "Restringe el alcance operativo de cada administrador para minimizar errores y superficie de compromiso."
+      },
+      "compliance_criterion": "Verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-012",
+      "name": "Enforce Administrator Password Policy",
+      "description": "Verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización.",
+      "category": "Administrator Access",
+      "default_severity": "HIGH",
+      "scope": "GLOBAL",
+      "target_entity": "system/password-policy",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "status",
+            "operator": "equals",
+            "expected": "enable"
+          },
+          {
+            "field": "apply-to",
+            "operator": "contains_token",
+            "expected": "admin-password"
+          },
+          {
+            "field": "minimum-length",
+            "operator": "gte",
+            "expected": 12
+          },
+          {
+            "field": "reuse-password",
+            "operator": "equals",
+            "expected": "disable"
+          }
+        ],
+        "remediation_cmd": "config system password-policy\n  set status enable\n  set apply-to admin-password\n  set minimum-length 12\n  set min-lower-case-letter 1\n  set min-upper-case-letter 1\n  set min-non-alphanumeric 1\n  set min-number 1\n  set reuse-password disable\nend",
+        "rationale": "Impone complejidad robusta y evita el reciclaje de contraseñas en cuentas locales."
+      },
+      "compliance_criterion": "Verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-013",
+      "name": "Configure Administrator Login Lockout",
+      "description": "Verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos.",
+      "category": "Administrator Access",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/global",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "admin-lockout-threshold",
+            "operator": "range_inclusive",
+            "expected": [
+              1,
+              3
+            ]
+          },
+          {
+            "field": "admin-lockout-duration",
+            "operator": "gte",
+            "expected": 60
+          }
+        ],
+        "remediation_cmd": "config system global\n  set admin-lockout-threshold 3\n  set admin-lockout-duration 60\nend",
+        "rationale": "Mitiga ataques automatizados de fuerza bruta contra interfaces de administración."
+      },
+      "compliance_criterion": "Verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-014",
+      "name": "Enforce PBKDF2 Password Hashing (FortiOS 7.4.8+)",
+      "description": "Detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2).",
+      "category": "Administrator Access",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/admin",
+      "compatibility": {
+        "min_version": "7.4.8",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "checks": [
+          {
+            "field": "password",
+            "operator": "not_contains",
+            "expected": "SH2"
+          }
+        ],
+        "remediation_cmd": "config system admin\n  edit \"<admin_user>\"\n    set password <new_password>\n  next\nend",
+        "rationale": "Tras actualizar a FortiOS 7.4.8 o superior, las cuentas heredadas mantienen el hash SH2 hasta su próximo inicio de sesión o cambio de clave."
+      },
+      "compliance_criterion": "Detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2).",
+      "finding_explanation": "Este control evalúa el siguiente requisito: detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2).",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-015",
+      "name": "Restrict Control Plane via Local-In Policies",
+      "description": "Verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall.",
+      "category": "Management Plane",
+      "default_severity": "MEDIUM",
+      "scope": "VDOM",
+      "target_entity": "firewall/local-in-policy",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "policyid",
+        "require_non_empty": true,
+        "checks": [
+          {
+            "field": "intf",
+            "operator": "not_empty"
+          },
+          {
+            "field": "status",
+            "operator": "equals",
+            "expected": "enable"
+          }
+        ],
+        "remediation_cmd": "config firewall local-in-policy\n  edit 1\n    set intf \"<interface>\"\n    set srcaddr \"<trusted_hosts>\"\n    set dstaddr \"all\"\n    set action accept\n    set service \"HTTPS\" \"SSH\"\n    set schedule \"always\"\n  next\nend",
+        "rationale": "Filtra accesos al plano de control del FortiGate antes de que sean procesados por los servicios del sistema operativo."
+      },
+      "compliance_criterion": "Verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-016",
+      "name": "Enforce Strong Cryptography Globally",
+      "description": "Verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles.",
+      "category": "Cryptography",
+      "default_severity": "HIGH",
+      "scope": "GLOBAL",
+      "target_entity": "system/global",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "strong-crypto",
+            "operator": "equals",
+            "expected": "enable"
+          }
+        ],
+        "remediation_cmd": "config system global\n  set strong-crypto enable\nend",
+        "rationale": "Deshabilita cifradores obsoletos como 3DES, RC4 y MD5 en conexiones administrativas y túneles."
+      },
+      "compliance_criterion": "Verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-017",
+      "name": "Disable Static Key Ciphers for SSL/TLS",
+      "description": "Verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy.",
+      "category": "Cryptography",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/global",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "ssl-static-key-ciphers",
+            "operator": "equals",
+            "expected": "disable"
+          }
+        ],
+        "remediation_cmd": "config system global\n  set ssl-static-key-ciphers disable\nend",
+        "rationale": "Garantiza Perfect Forward Secrecy (PFS) evitando que el compromiso futuro de una clave privada descifre tráfico histórico."
+      },
+      "compliance_criterion": "Verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-018",
+      "name": "Enforce TLS 1.2 or 1.3 for Admin GUI",
+      "description": "Verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3.",
+      "category": "Cryptography",
+      "default_severity": "HIGH",
+      "scope": "GLOBAL",
+      "target_entity": "system/global",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "admin-https-ssl-versions",
+            "operator": "disjoint_tokens",
+            "forbidden": [
+              "sslv3",
+              "tlsv1-0",
+              "tlsv1-1"
+            ],
+            "description": "La consola administrativa HTTPS no debe permitir SSLv3, TLS 1.0 ni TLS 1.1."
+          }
+        ],
+        "remediation_cmd": "config system global\n  set admin-https-ssl-versions tlsv1-2 tlsv1-3\nend",
+        "rationale": "TLS 1.0 y 1.1 son vulnerables a ataques criptográficos conocidos."
+      },
+      "compliance_criterion": "Verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-019",
+      "name": "Disable USB Firmware and Config Auto-Install",
+      "description": "Verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada.",
+      "category": "System Hardening",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/auto-install",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "auto-install-config",
+            "operator": "equals",
+            "expected": "disable"
+          },
+          {
+            "field": "auto-install-image",
+            "operator": "equals",
+            "expected": "disable"
+          }
+        ],
+        "remediation_cmd": "config system auto-install\n  set auto-install-config disable\n  set auto-install-image disable\nend",
+        "rationale": "Previene la modificación no autorizada del dispositivo mediante memorias USB en entornos sin control físico estricto."
+      },
+      "compliance_criterion": "Verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-020",
+      "name": "Enable Automatic Firmware Patching (FortiOS 7.4.5+)",
+      "description": "Verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone.",
+      "category": "System Hardening",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/fortiguard",
+      "compatibility": {
+        "min_version": "7.4.5",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "auto-firmware-upgrade",
+            "operator": "equals",
+            "expected": "enable"
+          }
+        ],
+        "remediation_cmd": "config system fortiguard\n  set auto-firmware-upgrade enable\nend",
+        "rationale": "Aplica automáticamente parches de seguridad dentro de la misma rama menor siguiendo la matriz oficial de FortiGuard."
+      },
+      "compliance_criterion": "Verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-021",
+      "name": "Enforce SNMPv3 Only (Disable Legacy SNMPv1/v2c)",
+      "description": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo.",
+      "category": "System Hardening",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/snmp/community",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "operator": "is_absent"
+          }
+        ],
+        "remediation_cmd": "config system snmp community\n  purge\nend",
+        "rationale": "SNMPv1 y SNMPv2c transmiten community strings y métricas del sistema sin cifrado."
+      },
+      "compliance_criterion": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-022",
+      "name": "Enforce Authentication and Privacy on SNMPv3 Users",
+      "description": "Verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos.",
+      "category": "System Hardening",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/snmp/user",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "checks": [
+          {
+            "field": "security-level",
+            "operator": "equals",
+            "expected": "auth-priv"
+          },
+          {
+            "field": "notify-hosts",
+            "operator": "not_empty"
+          }
+        ],
+        "remediation_cmd": "config system snmp user\n  edit \"<snmp_user>\"\n    set security-level auth-priv\n    set notify-hosts <nms_server_ip>\n  next\nend",
+        "rationale": "Asegura integridad y confidencialidad en la telemetría SNMP hacia plataformas de monitoreo autorizadas."
+      },
+      "compliance_criterion": "Verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-023",
+      "name": "Replace Default SSL VPN Server Certificate (FortiOS 7.x)",
+      "description": "Verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory.",
+      "category": "Certificates",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "vpn/ssl/settings",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": "7.6.99",
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "any_of": [
+              {
+                "field": "status",
+                "operator": "equals",
+                "expected": "disable"
+              },
+              {
+                "field": "servercert",
+                "operator": "not_in",
+                "forbidden": [
+                  "Fortinet_Factory",
+                  "self-sign",
+                  "",
+                  null
+                ]
+              }
+            ]
+          }
+        ],
+        "remediation_cmd": "config vpn ssl settings\n  set servercert \"<trusted_ca_cert>\"\nend",
+        "rationale": "Los certificados autofirmados de fábrica no validan la identidad del gateway VPN y exponen a los usuarios a ataques MitM."
+      },
+      "compliance_criterion": "Verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-024",
+      "name": "Enforce User Authentication Lockout Threshold",
+      "description": "Verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos.",
+      "category": "Identity & Authentication",
+      "default_severity": "MEDIUM",
+      "scope": "VDOM",
+      "target_entity": "user/setting",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "auth-lockout-threshold",
+            "operator": "range_inclusive",
+            "expected": [
+              1,
+              5
+            ]
+          },
+          {
+            "field": "auth-lockout-duration",
+            "operator": "gte",
+            "expected": 300
+          }
+        ],
+        "remediation_cmd": "config user setting\n  set auth-lockout-threshold 5\n  set auth-lockout-duration 300\nend",
+        "rationale": "Previene ataques de diccionario y fuerza bruta contra portales de autenticación y accesos remotos."
+      },
+      "compliance_criterion": "Verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-025",
+      "name": "Enforce Two-Factor Authentication on Active Local Users",
+      "description": "Verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación.",
+      "category": "Identity & Authentication",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "user/local",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "filter": {
+          "field": "status",
+          "operator": "equals",
+          "value": "enable"
+        },
+        "checks": [
+          {
+            "field": "two-factor",
+            "operator": "not_in",
+            "forbidden": [
+              "disable",
+              "",
+              null
+            ]
+          }
+        ],
+        "remediation_cmd": "config user local\n  edit \"<username>\"\n    set two-factor fortitoken\n  next\nend",
+        "rationale": "La autenticación multifactor mitiga el impacto de contraseñas comprometidas en accesos remotos y portales."
+      },
+      "compliance_criterion": "Verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-026",
+      "name": "Enforce Intra-Zone Traffic Deny by Default",
+      "description": "Verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas.",
+      "category": "Network Security & Policies",
+      "default_severity": "MEDIUM",
+      "scope": "VDOM",
+      "target_entity": "system/zone",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "checks": [
+          {
+            "field": "intrazone",
+            "operator": "equals",
+            "expected": "deny"
+          }
+        ],
+        "remediation_cmd": "config system zone\n  edit \"<zone_name>\"\n    set intrazone deny\n  next\nend",
+        "rationale": "Evita el movimiento lateral no inspeccionado entre interfaces que pertenecen a la misma zona lógica."
+      },
+      "compliance_criterion": "Verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-027",
+      "name": "Avoid Overly Permissive 'ALL' Source/Destination Policies",
+      "description": "Verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino.",
+      "category": "Network Security & Policies",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "firewall/policy",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "policyid",
+        "filter": {
+          "all_of": [
+            {
+              "field": "action",
+              "operator": "equals",
+              "value": "accept"
+            },
+            {
+              "field": "status",
+              "operator": "equals",
+              "value": "enable"
+            }
+          ]
+        },
+        "checks": [
+          {
+            "operator": "not_both_contain",
+            "field_a": "srcaddr",
+            "field_b": "dstaddr",
+            "target_value": "all"
+          }
+        ],
+        "remediation_cmd": "config firewall policy\n  edit <policy_id>\n    set srcaddr \"<specific_source>\"\n    set dstaddr \"<specific_destination>\"\n  next\nend",
+        "rationale": "Las políticas deben seguir el principio de mínimo privilegio evitando reglas genéricas de origen y destino abiertos."
+      },
+      "compliance_criterion": "Verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-028",
+      "name": "Restrict 'ALL' Service in Accept Policies",
+      "description": "Verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'.",
+      "category": "Network Security & Policies",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "firewall/policy",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "policyid",
+        "filter": {
+          "all_of": [
+            {
+              "field": "action",
+              "operator": "equals",
+              "value": "accept"
+            },
+            {
+              "field": "status",
+              "operator": "equals",
+              "value": "enable"
+            }
+          ]
+        },
+        "checks": [
+          {
+            "any_of": [
+              {
+                "field": "service",
+                "operator": "nested_property_not_in",
+                "forbidden": [
+                  "ALL"
+                ]
+              },
+              {
+                "field": "service",
+                "operator": "disjoint_tokens",
+                "forbidden": [
+                  "all"
+                ]
+              }
+            ]
+          }
+        ],
+        "remediation_cmd": "config firewall policy\n  edit <policy_id>\n    set service \"<specific_services>\"\n  next\nend",
+        "rationale": "Limita los puertos TCP/UDP permitidos exclusivamente a los requeridos por cada flujo de negocio."
+      },
+      "compliance_criterion": "Verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-029",
+      "name": "Enable Logging on All Firewall Policies",
+      "description": "Verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm).",
+      "category": "Network Security & Policies",
+      "default_severity": "MEDIUM",
+      "scope": "VDOM",
+      "target_entity": "firewall/policy",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "policyid",
+        "filter": {
+          "field": "status",
+          "operator": "equals",
+          "value": "enable"
+        },
+        "checks": [
+          {
+            "field": "logtraffic",
+            "operator": "in_list",
+            "expected": [
+              "all",
+              "utm"
+            ]
+          }
+        ],
+        "remediation_cmd": "config firewall policy\n  edit <policy_id>\n    set logtraffic all\n  next\nend",
+        "rationale": "Evita puntos ciegos durante investigaciones forenses y auditorías de seguridad."
+      },
+      "compliance_criterion": "Verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm).",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm).",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-030",
+      "name": "Configure DoS Security Policies",
+      "description": "Verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM.",
+      "category": "Network Security & Policies",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "firewall/DoS-policy",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "policyid",
+        "require_non_empty": true,
+        "checks": [
+          {
+            "field": "status",
+            "operator": "equals",
+            "expected": "enable"
+          }
+        ],
+        "remediation_cmd": "config firewall DoS-policy\n  edit 1\n    set interface \"<wan_interface>\"\n    set status enable\n  next\nend",
+        "rationale": "Protege la disponibilidad del firewall y los servicios internos frente a ataques volumétricos y anomalías TCP."
+      },
+      "compliance_criterion": "Verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-031",
+      "name": "Disable Unused Physical Interfaces",
+      "description": "Verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas.",
+      "category": "Network Security & Policies",
+      "default_severity": "LOW",
+      "scope": "VDOM",
+      "target_entity": "system/interface",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "filter": {
+          "all_of": [
+            {
+              "field": "ip",
+              "operator": "equals",
+              "value": "0.0.0.0 0.0.0.0"
+            },
+            {
+              "field": "status",
+              "operator": "equals",
+              "value": "up"
+            }
+          ]
+        },
+        "checks": [
+          {
+            "field": "vlan",
+            "operator": "is_absent"
+          }
+        ],
+        "remediation_cmd": "config system interface\n  edit \"<unused_interface>\"\n    set status down\n  next\nend",
+        "rationale": "Reduce la superficie física de conexión no autorizada."
+      },
+      "compliance_criterion": "Verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-032",
+      "name": "Enable Automatic FortiGuard Signature Updates",
+      "description": "Verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada.",
+      "category": "Security Profiles",
+      "default_severity": "MEDIUM",
+      "scope": "GLOBAL",
+      "target_entity": "system/autoupdate/schedule",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "status",
+            "operator": "equals",
+            "expected": "enable"
+          },
+          {
+            "field": "frequency",
+            "operator": "in_list",
+            "expected": [
+              "automatic",
+              "daily"
+            ]
+          }
+        ],
+        "remediation_cmd": "config system autoupdate schedule\n  set status enable\n  set frequency automatic\nend",
+        "rationale": "Mantiene actualizadas las firmas de IPS, Antivirus y Application Control frente a amenazas emergentes."
+      },
+      "compliance_criterion": "Verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-033",
+      "name": "Block Botnet C&C in DNS Filter and IPS Sensors",
+      "description": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C.",
+      "category": "Security Profiles",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "dnsfilter/profile",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "require_non_empty": true,
+        "checks": [
+          {
+            "field": "block-botnet",
+            "operator": "equals",
+            "expected": "enable"
+          }
+        ],
+        "remediation_cmd": "config dnsfilter profile\n  edit \"<profile_name>\"\n    set block-botnet enable\n  next\nend",
+        "rationale": "Interrumpe la comunicación hacia servidores de comando y control desde la resolución DNS."
+      },
+      "compliance_criterion": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-034",
+      "name": "Enable AI/Heuristic Malware and Grayware Detection",
+      "description": "Verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus.",
+      "category": "Security Profiles",
+      "default_severity": "MEDIUM",
+      "scope": "VDOM",
+      "target_entity": "antivirus/settings",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "machine-learning-detection",
+            "operator": "equals",
+            "expected": "enable"
+          },
+          {
+            "field": "grayware",
+            "operator": "equals",
+            "expected": "enable"
+          }
+        ],
+        "remediation_cmd": "config antivirus settings\n  set machine-learning-detection enable\n  set grayware enable\nend",
+        "rationale": "Mejora la detección de binarios maliciosos desconocidos y software potencialmente no deseado."
+      },
+      "compliance_criterion": "Verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-035",
+      "name": "Apply UTM Security Profiles to Active Policies",
+      "description": "Verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control).",
+      "category": "Security Profiles",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "firewall/policy",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "policyid",
+        "filter": {
+          "all_of": [
+            {
+              "field": "action",
+              "operator": "equals",
+              "value": "accept"
+            },
+            {
+              "field": "status",
+              "operator": "equals",
+              "value": "enable"
+            }
+          ]
+        },
+        "checks": [
+          {
+            "any_of": [
+              {
+                "field": "ips-sensor",
+                "operator": "not_empty"
+              },
+              {
+                "field": "av-profile",
+                "operator": "not_empty"
+              },
+              {
+                "field": "application-list",
+                "operator": "not_empty"
+              },
+              {
+                "field": "dnsfilter-profile",
+                "operator": "not_empty"
+              }
+            ]
+          }
+        ],
+        "remediation_cmd": "config firewall policy\n  edit <policy_id>\n    set utm-status enable\n    set ips-sensor \"default\"\n    set av-profile \"default\"\n  next\nend",
+        "rationale": "Garantiza inspección de amenazas de capa 7 sobre el tráfico permitido."
+      },
+      "compliance_criterion": "Verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control).",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control).",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-036",
+      "name": "Enforce TLS 1.2+ and High Ciphers on SSL VPN (FortiOS 7.x)",
+      "description": "Verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado.",
+      "category": "Remote Access & VPN",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "vpn/ssl/settings",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": "7.6.99",
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "any_of": [
+              {
+                "field": "status",
+                "operator": "equals",
+                "expected": "disable"
+              },
+              {
+                "field": "ssl-min-proto-ver",
+                "operator": "in_list",
+                "expected": [
+                  "tls1-2",
+                  "tls1-3"
+                ]
+              }
+            ],
+            "description": "La versión mínima TLS del SSL VPN debe ser TLS 1.2 o superior."
+          },
+          {
+            "any_of": [
+              {
+                "field": "status",
+                "operator": "equals",
+                "expected": "disable"
+              },
+              {
+                "field": "algorithm",
+                "operator": "equals",
+                "expected": "high"
+              }
+            ],
+            "description": "El algoritmo criptográfico del SSL VPN debe estar en 'high'."
+          }
+        ],
+        "remediation_cmd": "config vpn ssl settings\n  set ssl-min-proto-ver tls1-2\n  set algorithm high\nend",
+        "rationale": "Bloquea versiones TLS vulnerables y cifradores débiles en túneles de acceso remoto."
+      },
+      "compliance_criterion": "Verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-037",
+      "name": "Secure IPsec Phase 1 Proposals and DH Groups",
+      "description": "Verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros.",
+      "category": "Remote Access & VPN",
+      "default_severity": "HIGH",
+      "scope": "VDOM",
+      "target_entity": "vpn.ipsec/phase1-interface",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "checks": [
+          {
+            "field": "proposal",
+            "operator": "disjoint_tokens",
+            "forbidden": [
+              "des",
+              "3des",
+              "md5",
+              "sha1"
+            ]
+          },
+          {
+            "field": "dhgrp",
+            "operator": "disjoint_tokens",
+            "forbidden": [
+              "1",
+              "2",
+              "5"
+            ]
+          }
+        ],
+        "remediation_cmd": "config vpn ipsec phase1-interface\n  edit \"<tunnel_name>\"\n    set proposal aes256-sha256 aes256gcm-prfsha384\n    set dhgrp 14 19 20\n  next\nend",
+        "rationale": "Protege la negociación IKE de túneles Site-to-Site y Dialup frente a ataques criptográficos."
+      },
+      "compliance_criterion": "Verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-038",
+      "name": "Enforce IKEv2 on IPsec Phase 1 Tunnels (FortiOS 8.0+)",
+      "description": "Verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1.",
+      "category": "Remote Access & VPN",
+      "default_severity": "MEDIUM",
+      "scope": "VDOM",
+      "target_entity": "vpn.ipsec/phase1-interface",
+      "compatibility": {
+        "min_version": "8.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "collection",
+        "target_path": "results",
+        "identifier_field": "name",
+        "checks": [
+          {
+            "field": "ike-version",
+            "operator": "equals",
+            "expected": "2"
+          }
+        ],
+        "remediation_cmd": "config vpn ipsec phase1-interface\n  edit \"<tunnel_name>\"\n    set ike-version 2\n  next\nend",
+        "rationale": "FortiOS 8.0 marca IKEv1 como protocolo heredado inseguro y recomienda estandarizar túneles sobre IKEv2."
+      },
+      "compliance_criterion": "Verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-039",
+      "name": "Configure HA Monitored Interfaces and Reserved Management",
+      "description": "Verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada.",
+      "category": "High Availability & SD-WAN",
+      "default_severity": "HIGH",
+      "scope": "GLOBAL",
+      "target_entity": "system/ha",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "precondition": {
+          "field": "mode",
+          "operator": "in_list",
+          "expected": [
+            "a-p",
+            "a-a"
+          ]
+        },
+        "checks": [
+          {
+            "field": "monitor",
+            "operator": "not_empty"
+          },
+          {
+            "field": "ha-mgmt-status",
+            "operator": "equals",
+            "expected": "enable"
+          }
+        ],
+        "remediation_cmd": "config system ha\n  set monitor \"<wan_port>\" \"<lan_port>\"\n  set ha-mgmt-status enable\nend",
+        "rationale": "Asegura conmutación ante caída de enlaces físicos y permite administrar individualmente cada nodo del clúster."
+      },
+      "compliance_criterion": "Verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    },
+    {
+      "id": "FORTI-040",
+      "name": "Enable Event Logging and Encrypted Centralized Forwarding",
+      "description": "Verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto.",
+      "category": "Logging & Reporting",
+      "default_severity": "HIGH",
+      "scope": "GLOBAL",
+      "target_entity": "log/fortianalyzer/setting",
+      "compatibility": {
+        "min_version": "7.0.0",
+        "max_version": null,
+        "platforms": [
+          "fortigate"
+        ]
+      },
+      "rule_spec": {
+        "type": "single_record",
+        "target_path": "results",
+        "checks": [
+          {
+            "field": "status",
+            "operator": "equals",
+            "expected": "enable"
+          },
+          {
+            "field": "server",
+            "operator": "not_empty"
+          },
+          {
+            "field": "enc-algorithm",
+            "operator": "equals",
+            "expected": "high"
+          }
+        ],
+        "remediation_cmd": "config log fortianalyzer setting\n  set status enable\n  set server \"<faz_ip>\"\n  set enc-algorithm high\nend",
+        "rationale": "Preserva la evidencia forense fuera del firewall local y protege la confidencialidad de los registros en tránsito."
+      },
+      "compliance_criterion": "Verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto.",
+      "finding_explanation": "Este control evalúa el siguiente requisito: verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto.",
+      "rationale": "Mantener este control reduce riesgos operativos y de seguridad en el dispositivo."
+    }
+  ]
+}

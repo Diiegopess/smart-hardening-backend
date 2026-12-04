@@ -1,0 +1,353 @@
+===============================================================
+             DIAGRAMA DE MODELOS DEL PROYECTO                  
+===============================================================
+
+▼ DOMINIO: ACTIVITY
+=====================
+
+┌─────────────────────────────┐
+│      CLASS: ActivityLog     │
+├─────────────────────────────┤
+│  __tablename__: Any         │
+│  __table_args__: Any        │
+│  id: uuid.UUID              │
+│  event_id: str | None       │
+│  event_type: str            │
+│  user_id: uuid.UUID | None  │
+│  ip_address: str | None     │
+│  user_agent: str | None     │
+│  payload: dict              │
+│  created_at: datetime       │
+└─────────────────────────────┘
+
+
+▼ DOMINIO: AUTH
+=================
+
+┌─────────────────────────────────┐
+│      CLASS: AuthCredential      │
+├─────────────────────────────────┤
+│  __tablename__: Any             │
+│  id: uuid.UUID                  │
+│  email: str                     │
+│  password_hash: str | None      │
+│  google_id: str | None          │
+│  is_active: bool                │
+│  is_email_verified: bool        │
+│  failed_attempts: int           │
+│  locked_until: datetime | None  │
+│  created_at: datetime           │
+│  updated_at: datetime           │
+│  user: 'User'                   │
+└─────────────────────────────────┘
+
+
+▼ DOMINIO: CLIENTS
+====================
+
+┌──────────────────────────────┐
+│        CLASS: Client         │
+├──────────────────────────────┤
+│  __tablename__: Any          │
+│  id: uuid.UUID               │
+│  name: str                   │
+│  tax_id: str | None          │
+│  contact_email: str | None   │
+│  contact_phone: str | None   │
+│  address: str | None         │
+│  is_active: bool             │
+│  assigned_technicians: List  │
+│  created_at: datetime        │
+│  updated_at: datetime        │
+└──────────────────────────────┘
+
+
+▼ DOMINIO: DEVICES
+====================
+
+┌───────────────────────────┐
+│    CLASS: PlatformType    │
+├───────────────────────────┤
+│  HARDWARE: Any            │
+│  VIRTUAL: Any             │
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│    CLASS: InterfaceType   │
+├───────────────────────────┤
+│  PHYSICAL: Any            │
+│  HARD_SWITCH: Any         │
+│  AGGREGATE: Any           │
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│    CLASS: InterfaceRole   │
+├───────────────────────────┤
+│  WAN: Any                 │
+│  LAN: Any                 │
+│  DMZ: Any                 │
+│  UNDEFINED: Any           │
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│     CLASS: DeviceType     │
+├───────────────────────────┤
+│  FORTIGATE: Any           │
+│  FORTIANALYZER: Any       │
+│  FORTIAUTHENTICATOR: Any  │
+└───────────────────────────┘
+
+┌───────────────────────────────────┐
+│  CLASS: DeviceRegistrationSource  │
+├───────────────────────────────────┤
+│  API: Any                         │
+│  CONFIG_FILE: Any                 │
+└───────────────────────────────────┘
+
+┌─────────────────────────────────────────────────┐
+│                  CLASS: Device                  │
+├─────────────────────────────────────────────────┤
+│  __tablename__: Any                             │
+│  id: uuid.UUID                                  │
+│  name: str                                      │
+│  host: str | None                               │
+│  port: int | None                               │
+│  registration_source: DeviceRegistrationSource  │
+│  encrypted_api_token: str | None                │
+│  device_type: DeviceType                        │
+│  platform_type: PlatformType                    │
+│  hardware_model: str | None                     │
+│  has_disk: bool | None                          │
+│  max_vdoms: int | None                          │
+│  api_capabilities: dict                         │
+│  os_version: str                                │
+│  serial_number: str | None                      │
+│  has_partitions_enabled: bool                   │
+│  is_active: bool                                │
+│  partitions: list                               │
+│  interfaces: list                               │
+│  created_at: datetime                           │
+│  updated_at: datetime                           │
+└─────────────────────────────────────────────────┘
+
+┌───────────────────────────┐
+│    CLASS: PartitionKind   │
+├───────────────────────────┤
+│  VDOM: Any                │
+│  ADOM: Any                │
+│  SYSTEM: Any              │
+│  DEFAULT: Any             │
+└───────────────────────────┘
+
+┌───────────────────────────────┐
+│     CLASS: DevicePartition    │
+├───────────────────────────────┤
+│  __tablename__: Any           │
+│  id: uuid.UUID                │
+│  device_id: uuid.UUID         │
+│  client_id: uuid.UUID | None  │
+│  name: str                    │
+│  kind: PartitionKind          │
+│  is_root: bool                │
+│  is_active: bool              │
+│  created_at: datetime         │
+│  updated_at: datetime         │
+│  device: 'Device'             │
+│  interfaces: list             │
+│  __table_args__: Any          │
+└───────────────────────────────┘
+
+┌───────────────────────────────────────┐
+│         CLASS: DeviceInterface        │
+├───────────────────────────────────────┤
+│  __tablename__: Any                   │
+│  id: uuid.UUID                        │
+│  device_id: uuid.UUID                 │
+│  partition_id: uuid.UUID | None       │
+│  name: str                            │
+│  type: InterfaceType                  │
+│  role: InterfaceRole                  │
+│  is_management: bool                  │
+│  last_synced_at: datetime             │
+│  created_at: datetime                 │
+│  updated_at: datetime                 │
+│  device: 'Device'                     │
+│  partition: 'DevicePartition | None'  │
+│  __table_args__: Any                  │
+└───────────────────────────────────────┘
+
+
+▼ DOMINIO: HARDENING
+======================
+
+┌───────────────────────────┐
+│     CLASS: ProfileType    │
+├───────────────────────────┤
+│  SYSTEM: Any              │
+│  CUSTOM: Any              │
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│    CLASS: ExecutionType   │
+├───────────────────────────┤
+│  FULL_STANDARD: Any       │
+│  ASSIGNED_PROFILE: Any    │
+│  CUSTOM_ADHOC: Any        │
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│    CLASS: FindingStatus   │
+├───────────────────────────┤
+│  PASSED: Any              │
+│  PARTIAL: Any             │
+│  FAILED: Any              │
+│  NOT_APPLICABLE: Any      │
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│    CLASS: RuleSeverity    │
+├───────────────────────────┤
+│  LOW: Any                 │
+│  MEDIUM: Any              │
+│  HIGH: Any                │
+│  CRITICAL: Any            │
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│      CLASS: RuleScope     │
+├───────────────────────────┤
+│  GLOBAL: Any              │
+│  PARTITION: Any           │
+│  VDOM: Any                │
+└───────────────────────────┘
+
+┌─────────────────────────────┐
+│   CLASS: HardeningProfile   │
+├─────────────────────────────┤
+│  __tablename__: Any         │
+│  id: uuid.UUID              │
+│  name: str                  │
+│  description: Optional      │
+│  standard: str              │
+│  code: Optional             │
+│  version: str               │
+│  target_platform: str       │
+│  category: str              │
+│  profile_type: ProfileType  │
+│  is_enabled: bool           │
+│  created_by: Optional       │
+│  created_at: datetime       │
+│  updated_at: datetime       │
+│  rules: List                │
+└─────────────────────────────┘
+
+┌──────────────────────────────────┐
+│       CLASS: HardeningRule       │
+├──────────────────────────────────┤
+│  __tablename__: Any              │
+│  __table_args__: Any             │
+│  id: uuid.UUID                   │
+│  profile_id: uuid.UUID           │
+│  code: str                       │
+│  name: str                       │
+│  description: Optional           │
+│  category: str                   │
+│  standard: str                   │
+│  target_platform: str            │
+│  default_severity: RuleSeverity  │
+│  scope: RuleScope                │
+│  is_enabled: bool                │
+│  target_entity: str              │
+│  compatibility: Dict             │
+│  rule_spec: Dict                 │
+│  created_at: datetime            │
+│  profile: HardeningProfile       │
+└──────────────────────────────────┘
+
+┌────────────────────────────────────────┐
+│           CLASS: AuditReport           │
+├────────────────────────────────────────┤
+│  __tablename__: Any                    │
+│  id: uuid.UUID                         │
+│  device_id: Optional                   │
+│  partition_id: Optional                │
+│  execution_type: ExecutionType         │
+│  profile_id: Optional                  │
+│  profile_snapshot: Optional            │
+│  firmware_version_evaluated: Optional  │
+│  score: float                          │
+│  total_passed: int                     │
+│  total_partial: int                    │
+│  total_failed: int                     │
+│  total_not_applicable: int             │
+│  executed_by: Optional                 │
+│  executed_at: datetime                 │
+│  findings: List                        │
+│  executor: Optional                    │
+└────────────────────────────────────────┘
+
+┌─────────────────────────────┐
+│     CLASS: AuditFinding     │
+├─────────────────────────────┤
+│  __tablename__: Any         │
+│  id: uuid.UUID              │
+│  report_id: uuid.UUID       │
+│  rule_id: Optional          │
+│  rule_snapshot: Dict        │
+│  scope: RuleScope           │
+│  partition_id: Optional     │
+│  partition_name: Optional   │
+│  status: FindingStatus      │
+│  compliance_score: float    │
+│  severity: RuleSeverity     │
+│  current_value: Optional    │
+│  expected_value: Optional   │
+│  remediation_cmd: Optional  │
+│  report: AuditReport        │
+│  rule: Optional             │
+└─────────────────────────────┘
+
+
+▼ DOMINIO: USERS
+==================
+
+┌───────────────────────────┐
+│     CLASS: Permission     │
+├───────────────────────────┤
+│  __tablename__: Any       │
+│  id: uuid.UUID            │
+│  code: str                │
+│  description: str         │
+│  roles: List              │
+└───────────────────────────┘
+
+┌───────────────────────────┐
+│        CLASS: Role        │
+├───────────────────────────┤
+│  __tablename__: Any       │
+│  id: uuid.UUID            │
+│  name: str                │
+│  description: str | None  │
+│  users: List              │
+│  permissions: List        │
+└───────────────────────────┘
+
+┌─────────────────────────────────┐
+│           CLASS: User           │
+├─────────────────────────────────┤
+│  __tablename__: Any             │
+│  id: uuid.UUID                  │
+│  email: str                     │
+│  full_name: str | None          │
+│  is_active: bool                │
+│  approval_status: str           │
+│  is_superuser: bool             │
+│  credentials: 'AuthCredential'  │
+│  roles: List                    │
+│  assigned_clients: List         │
+│  executed_audits: List          │
+│  created_at: datetime           │
+│  updated_at: datetime           │
+└─────────────────────────────────┘
+
+
