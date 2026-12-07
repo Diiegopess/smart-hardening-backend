@@ -130,10 +130,15 @@ class CliSectionConfig(BaseModel):
         default_factory=list,
         description="Lista priorizada de comandos de bloque CLI equivalentes para esta entidad"
     )
+    depends_on_cli: List[str] = Field(default_factory=list)
+    synthetic_handler: Optional[str] = None
+    shared_global: bool = False
     entity_type: Literal["single_record", "collection"] = Field(
         default="collection",
         description="Naturaleza de la entidad: registro plano (dict) o tabla/lista (collection)"
     )
+    id_alias: str = "name"
+    nested_id_aliases: Dict[str, str] = Field(default_factory=dict)
     field_aliases: Dict[str, List[str]] = Field(
         default_factory=dict,
         description="Mapeo: nombre canónico estándar -> lista de aliases CLI posibles"

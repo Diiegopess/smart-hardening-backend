@@ -5,7 +5,11 @@ from pathlib import Path
 import re
 from typing import Any, Dict, Optional, Tuple
 
-from app.hardening.engine._helpers import evaluate_version_constraint
+from app.hardening.engine._helpers import (
+    entity_field_semantics,
+    normalize_entity_key,
+    resolve_entity_field,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -115,14 +119,7 @@ class FortinetSyntaxProvider:
 
         return resolved_ep, params, effective_vdom
 
-    @staticmethod
-    def normalize_entity_key(entity: str) -> str:
-        clean = entity.strip().lstrip("/")
-        for prefix in ("api/v2/cmdb/", "api/v2/", "cmdb/"):
-            if clean.startswith(prefix):
-                clean = clean[len(prefix):]
-                break
-        return clean.replace(".", "/")
+    normalize_entity_key = staticmethod(normalize_entity_key)
 
     def normalize_payload(
         self,
@@ -143,17 +140,14 @@ class FortinetSyntaxProvider:
             for alias in aliases
         }
 
-        defaults: Dict[str, Any] = {}
-        for entry in cfg.get("defaults", []):
-            constraint = entry.get("version_constraint", "*")
-            if evaluate_version_constraint(version_to_check, constraint):
-                defaults.update(entry.get("values", {}))
+        aliases, defaults = entity_field_semantics(cfg, version_to_check)
 
         def _normalize_dict(item: Dict[str, Any]) -> Dict[str, Any]:
             norm = {alias_map.get(k, k): v for k, v in item.items()}
-            for k, v in defaults.items():
-                if k not in norm:
-                    norm[k] = v
+            for name in cfg.get("field_aliases", {}).keys() | defaults.keys():
+                _, value, is_default = resolve_entity_field(item, name, aliases, defaults)
+                if value is not None or is_default:
+                    norm[name] = value
             return norm
 
         if isinstance(payload, dict) and "results" in payload:

@@ -261,7 +261,7 @@ async def export_rule(
     return Response(
         content=rule.model_dump_json(indent=2),
         media_type="application/json",
-        headers={"Content-Disposition": f'attachment; filename="{rule.rule_id}.json"'},
+        headers={"Content-Disposition": f'attachment; filename="{rule.id}.json"'},
     )
 
 

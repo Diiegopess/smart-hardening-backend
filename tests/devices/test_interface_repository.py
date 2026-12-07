@@ -231,6 +231,7 @@ async def test_permission_justification_survives_report_persistence(inventory_re
     ):
         model.__table__.to_metadata(sqlite_metadata)
     sqlite_metadata.tables["hardening_rules"].c.compatibility.server_default = None
+    sqlite_metadata.tables["hardening_audit_findings"].c.defaulted_fields.server_default = None
     sqlite_metadata.create_all(session.get_bind())
     first.encrypted_api_token = encrypt_secret("persisted-token")
     first.os_version = "7.4.2"
@@ -260,9 +261,9 @@ async def test_permission_justification_survives_report_persistence(inventory_re
     assert len(stored.findings) == 1
     finding = stored.findings[0]
     assert finding.status is FindingStatus.NOT_APPLICABLE
-    assert "403" in finding.current_value
-    assert "token no posee permisos de lectura" in finding.current_value
-    assert "system/global" in finding.current_value
+    assert "403" in finding.details["finding_translation"]
+    assert "token no posee permisos de lectura" in finding.details["finding_translation"]
+    assert "system/global" in finding.details["finding_translation"]
 
 
 @pytest.mark.asyncio

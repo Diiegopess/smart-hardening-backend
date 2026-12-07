@@ -301,7 +301,7 @@ async def test_rule_uses_default_explicit_value_and_absence_distinctly():
     assert by_default["status"] == FindingStatus.PASSED
     assert explicit["status"] == FindingStatus.FAILED
     assert uncovered["status"] != FindingStatus.PASSED
-    assert uncovered["current_value"] != by_default["current_value"]
+    assert uncovered["details"]["finding_translation"] != by_default["details"]["finding_translation"]
 
 
 async def test_documented_non_compliant_default_is_not_turned_into_compliance():

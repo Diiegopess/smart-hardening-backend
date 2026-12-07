@@ -5,7 +5,7 @@ import logging
 from typing import Any, Dict, Optional, Sequence
 from uuid import UUID
 
-from app.hardening.engine._helpers import parse_clean_version
+from app.hardening.engine._helpers import check_version_bounds
 from app.hardening.exceptions import InvalidExecutionPayloadException
 from app.hardening.models import HardeningRule
 
@@ -72,25 +72,22 @@ class RuleCompatibilityFilter:
         min_version = compat.get("min_version")
         max_version = compat.get("max_version")
         if min_version or max_version:
+            version_issue = check_version_bounds(firmware_version, min_version, max_version)
             if not firmware_version:
                 return "No se pudo determinar la versión del firmware requerida por la regla."
-            device_v = parse_clean_version(str(firmware_version))
-            min_v = parse_clean_version(str(min_version)) if min_version else None
-            max_v = parse_clean_version(str(max_version)) if max_version else None
-
-            if device_v is None:
+            if version_issue == "invalid_firmware":
                 logger.warning(
                     "Versión FortiOS inválida '%s'; la regla %s se marca como no aplicable.",
                     firmware_version,
                     getattr(rule, "code", rule.id),
                 )
                 return f"No se pudo validar la versión de firmware '{firmware_version}'."
-            if min_v and device_v < min_v:
+            if version_issue == "below_min":
                 return (
                     f"El firmware {firmware_version} es anterior a la versión mínima "
                     f"requerida ({min_version})."
                 )
-            if max_v and device_v > max_v:
+            if version_issue == "above_max":
                 return (
                     f"El firmware {firmware_version} supera la versión máxima "
                     f"compatible ({max_version})."

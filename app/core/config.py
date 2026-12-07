@@ -1,4 +1,3 @@
-import re
 from typing import Literal
 
 from pydantic import Field, ValidationInfo, field_validator
@@ -12,7 +11,9 @@ class Settings(BaseSettings):
     PROJECT_NAME: str = "Smart Hardening API"
     API_V1_STR: str = "/api/v1"
     ENVIRONMENT: str = "development"
-    HARDENING_PRESENTATION_LOCALE: str = "es-CO"
+
+    # --- Hardening ---
+    PARTIAL_COMPLIANCE_THRESHOLD: float = Field(default=35.0, gt=0, le=100)
 
     # Orígenes CORS permitidos (Formato de lista JSON)
     BACKEND_CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://localhost:5174"]
@@ -156,16 +157,6 @@ class Settings(BaseSettings):
         if not normalized:
             raise ValueError("ALLOWED_EMAIL_DOMAINS debe incluir al menos un dominio.")
         return sorted(normalized)
-
-    @field_validator("HARDENING_PRESENTATION_LOCALE")
-    @classmethod
-    def validate_hardening_presentation_locale(cls, value: str) -> str:
-        normalized = value.strip()
-        if not re.fullmatch(r"[a-z]{2}(?:-[A-Z]{2})?", normalized):
-            raise ValueError(
-                "HARDENING_PRESENTATION_LOCALE debe tener formato xx o xx-YY."
-            )
-        return normalized
 
     model_config = SettingsConfigDict(
         env_file=".env",

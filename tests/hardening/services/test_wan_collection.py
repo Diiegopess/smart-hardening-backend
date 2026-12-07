@@ -75,6 +75,79 @@ async def test_live_audit_collects_sdwan_only_when_default_route_requires_it():
 
 @pytest.mark.unit
 @pytest.mark.asyncio
+async def test_live_wan_detection_respects_route_status_alias():
+    service, config = build_service([{"sdwan-zone": "ISP", "state": "disable"}])
+    parsed, forbidden = await service._fetch_config(
+        config, [SimpleNamespace(target_entity="network/wan_interface")], False, "SALES",
+    )
+    assert not forbidden
+    assert "system/sdwan" not in parsed
+    assert service.fetcher.fetch_endpoints_data.await_count == 2
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_live_wan_detection_applies_sdwan_firmware_default():
+    service, config = build_service(
+        [{"sdwan-zone": "ISP"}], sdwan={"members": [{"interface": "port3", "zone": "ISP"}]},
+    )
+    rule = SimpleNamespace(target_entity="network/wan_interface")
+    service.rule_resolver.filter_for_device.return_value = ([rule], [])
+    service.rule_resolver.not_applicable.return_value = {"reason": "unavailable"}
+    service.pipeline.run.return_value = SimpleNamespace(all_findings=[])
+    await service._evaluate_scope([rule], config, False, "SALES", None, None)
+    parsed = service.pipeline.run.call_args.kwargs["parsed_config"]
+    assert parsed["network/wan_interface"]["results"] == []
+    assert parsed["network/wan_interface"]["unavailable_reason"]
+
+
+@pytest.mark.unit
+def test_wan_detection_preserves_raw_fields_for_default_provenance():
+    from app.hardening.engine.entity_records import FieldResolver
+    from app.hardening.engine.evaluator import HardeningEvaluator
+
+    service, config = build_service([])
+    sections = service.syntax_provider._entity_sections
+    sections["network/wan_interface"]["defaults"] = [
+        {"version_constraint": "*", "values": {"status": "enable"}}
+    ]
+    raw = {
+        "network/wan_interface": {"results": [
+            {"interface": "wan1", "role": "wan", "vdom": "SALES"},
+        ]},
+        "router/static": {"results": [{"device": "wan1"}]},
+    }
+    dump = service._prepare_dump(raw, config, False, "SALES", False)
+    record = dump["network/wan_interface"]["results"][0]
+    assert "status" not in record
+    assert record["interface"] == "wan1"
+    rule = {
+        "id": "WAN", "entity": "network/wan_interface",
+        "checks": [{"field": "status", "operator": "equals", "value": "enable"}],
+    }
+    result = HardeningEvaluator(field_resolver=FieldResolver(sections_profile=sections)).evaluate_rules(
+        [rule], dump, "7.2", "SALES"
+    )
+    assert result.findings[0]["status"].value == "PASSED"
+    assert result.findings[0]["defaulted_fields"] == {"network/wan_interface.status": "enable"}
+
+
+@pytest.mark.unit
+def test_wan_detection_restores_the_selected_record_when_names_repeat():
+    service, config = build_service([])
+    raw = {
+        "network/wan_interface": {"results": [
+            {"name": "wan1", "vdom": "SALES", "state": "down"},
+            {"name": "wan1", "vdom": "SALES", "state": "up"},
+        ]},
+        "router/static": {"results": [{"device": "wan1"}]},
+    }
+    dump = service._prepare_dump(raw, config, False, "SALES", False)
+    assert dump["network/wan_interface"]["results"][0]["state"] == "up"
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
 @pytest.mark.parametrize("dependency", ["router/static", "system/sdwan"])
 @pytest.mark.parametrize("failure", ["denied", "missing_capability"])
 async def test_unavailable_dependency_prevents_successful_wan_evaluation(dependency, failure):
@@ -120,3 +193,17 @@ async def test_pre_normalized_raw_config_does_not_lose_route_selected_interfaces
     parsed = service.pipeline.run.call_args.kwargs["parsed_config"]
     assert parsed["network/wan_interface"]["results"] == raw["network/wan_interface"]["results"]
     service.fetcher.fetch_endpoints_data.assert_not_awaited()
+
+
+@pytest.mark.unit
+def test_live_wan_detection_excludes_internal_vdom_links():
+    service, config = build_service([])
+    raw = {
+        "network/wan_interface": {"results": [
+            {"name": "link", "type": "vdom-link", "vdom": "SALES"},
+        ]},
+        "router/static": {"results": [{"device": "link"}]},
+    }
+    parsed = service._prepare_dump(raw, config, False, "SALES", False)
+    assert parsed["network/wan_interface"]["results"] == []
+    assert parsed["network/wan_interface"]["unavailable_reason"]

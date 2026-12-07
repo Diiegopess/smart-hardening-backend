@@ -2,6 +2,7 @@
 
 import enum
 import uuid
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
@@ -69,6 +70,49 @@ def rule_rationale_from_data(data: Dict[str, Any]) -> Optional[str]:
     spec = data.get("rule_spec") or data.get("condition") or {}
     return data.get("rationale") or spec.get("rationale")
 
+
+@dataclass
+class CheckResult:
+    field: str
+    operator: str
+    expected: Any
+    observed: Any
+    passed: bool
+    reason: str = ""
+
+@dataclass
+class ItemEvaluation:
+    item_id: str
+    item_label: str
+    passed: bool
+    checks: List[CheckResult] = field(default_factory=list)
+    raw_excerpt: Dict[str, Any] = field(default_factory=dict)
+
+@dataclass
+class DeterministicRuleResult:
+    rule_id: str
+    title: str
+    severity: str
+    category: str
+    scope: str
+    entity: str
+    status: str
+    compliance_score: float
+    total_items_in_scope: int
+    evaluated_items_count: int
+    passed_items_count: int
+    failed_items_count: int
+    condition_counts: Optional[tuple[int, int]] = None
+    primary_failed_check: Optional[CheckResult] = None
+    failed_item_ids: List[str] = field(default_factory=list)
+    failed_items_details: List[ItemEvaluation] = field(default_factory=list)
+    passed_items_details: List[ItemEvaluation] = field(default_factory=list)
+    passed_items_sample: List[str] = field(default_factory=list)
+    requirement: str = ""
+    remediation_template: str = ""
+    eval_ms: float = 0.0
+    notes: str = ""
+    not_applicable_cause: str = ""
 
 class HardeningProfile(Base):
     __tablename__ = "hardening_profiles"
@@ -358,7 +402,6 @@ class AuditFinding(Base):
         Enum(RuleSeverity, values_callable=lambda x: [e.value for e in x]),
         nullable=False,
     )
-    current_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     expected_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     remediation_cmd: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     details: Mapped[Optional[Dict[str, Any]]] = mapped_column(
@@ -391,28 +434,3 @@ class AuditFinding(Base):
     @property
     def rule_rationale(self) -> Optional[str]:
         return rule_rationale_from_data(self.rule_snapshot or {})
-
-    @property
-    def rule_spec(self) -> Dict[str, Any]:
-        snapshot = self.rule_snapshot or {}
-        return snapshot.get("rule_spec") or snapshot.get("condition") or {}
-
-    @property
-    def compliance_criterion(self) -> Optional[str]:
-        return self.rule_spec.get("compliance_criterion")
-
-    @property
-    def finding_explanation(self) -> Optional[str]:
-        return self.rule_spec.get("finding_explanation")
-
-    @property
-    def rationale(self) -> Optional[str]:
-        return self.rule_rationale
-
-    @property
-    def remediation(self) -> Optional[str]:
-        return self.rule_spec.get("remediation")
-
-    @property
-    def is_collection(self) -> bool:
-        return self.rule_spec.get("type") == "collection"

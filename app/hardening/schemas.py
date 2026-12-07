@@ -60,8 +60,6 @@ class HardeningRuleResponse(BaseModel):
     target_entity: Optional[str] = None
     is_enabled: bool = True
     compatibility: Optional[Dict[str, Any]] = None
-    compliance_criterion: Optional[str] = None
-    finding_explanation: Optional[str] = None
     rationale: Optional[str] = None
 
 
@@ -103,11 +101,8 @@ class FindingEvidenceObservationResponse(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     field: Optional[str] = None
-    field_label: Optional[str] = None
     observed: Optional[str] = None
-    observed_display: Optional[str] = None
     expected: Optional[str] = None
-    expected_display: Optional[str] = None
     matched: Optional[bool] = None
 
 
@@ -130,6 +125,8 @@ class FindingDetailsResponse(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     evidence: Optional[List[FindingEvidenceGroupResponse]] = None
+    finding_translation: Optional[str] = None
+    evidence_summary: Optional[str] = None
 
 
 class FindingResponse(BaseModel):
@@ -141,7 +138,6 @@ class FindingResponse(BaseModel):
     rule_name: Optional[str] = None
     rule_description: Optional[str] = None
     rule_rationale: Optional[str] = None
-    is_collection: bool = False
     scope: Optional[RuleScope] = None
     # Partición a la que pertenece el hallazgo dentro del reporte (None = chasis global).
     partition_id: Optional[uuid.UUID] = None
@@ -150,43 +146,15 @@ class FindingResponse(BaseModel):
     severity: RuleSeverity
     compliance_score: float
     reason: Optional[str] = None
-    current_value: Optional[str] = None
     expected_value: Optional[str] = None
     remediation_cmd: Optional[str] = None
-    observed_summary: Optional[str] = None
-    compliance_criterion: Optional[str] = None
-    technical_evidence: Optional[str] = None
-    finding_explanation: Optional[str] = None
-    rationale: Optional[str] = None
-    remediation: Optional[str] = None
     defaulted_fields: Dict[str, Any] = Field(default_factory=dict)
-    raw_evidence: Optional[str] = None
     details: Optional[FindingDetailsResponse] = None
 
     @field_validator("defaulted_fields", mode="before")
     @classmethod
     def normalize_defaulted_fields(cls, value: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         return value or {}
-
-    @model_validator(mode="after")
-    def apply_readable_presentation(self) -> "FindingResponse":
-        """Completa fallbacks legibles sin alterar los campos técnicos originales."""
-        from app.hardening.presentation.presenters import (
-            present_finding,
-            present_finding_details,
-        )
-
-        presentation = present_finding(self)
-        if self.details is not None:
-            details = self.details.model_dump(exclude_unset=True)
-            self.details = FindingDetailsResponse.model_validate(
-                present_finding_details(details)
-            )
-        for field, value in presentation.items():
-            existing = getattr(self, field, None)
-            if not isinstance(existing, str) or not existing.strip():
-                setattr(self, field, value)
-        return self
 
     @field_serializer("details")
     def serialize_details(
@@ -210,7 +178,7 @@ class AuditReportResponse(BaseModel):
     firmware_version_evaluated: Optional[str] = None
     score: float
     total_passed: int
-    total_partial: int = 0
+    total_partial: int
     total_failed: int
     total_not_applicable: int
     executed_at: datetime
@@ -279,8 +247,6 @@ class HardeningRuleCatalogItemResponse(BaseModel):
     target_entity: Optional[str] = None
     compatibility: Dict[str, Any] = Field(default_factory=dict)
     is_enabled: bool = True
-    compliance_criterion: Optional[str] = None
-    finding_explanation: Optional[str] = None
     rationale: Optional[str] = None
 
 
@@ -325,7 +291,7 @@ class BackupScopeReportResponse(BaseModel):
 
     score: float
     total_passed: int
-    total_partial: int = 0
+    total_partial: int
     total_failed: int
     total_not_applicable: int
     findings: List[FindingResponse] = Field(default_factory=list)
@@ -345,7 +311,7 @@ class BackupVDOMSummaryResponse(BaseModel):
     vdom_name: str
     score: float
     total_passed: int
-    total_partial: int = 0
+    total_partial: int
     total_failed: int
     total_not_applicable: int
     findings: List[FindingResponse] = Field(default_factory=list)
@@ -356,7 +322,7 @@ class BackupAuditResponse(BaseModel):
     score: float
     overall_score: Optional[float] = None
     total_passed: int
-    total_partial: int = 0
+    total_partial: int
     total_failed: int
     total_not_applicable: int
     total_rules_evaluated: int
@@ -386,7 +352,7 @@ class PartitionAuditSummaryResponse(BaseModel):
     partition_name: str
     score: float
     total_passed: int
-    total_partial: int = 0
+    total_partial: int
     total_failed: int
     total_not_applicable: int
     findings: List[FindingResponse] = []
@@ -417,7 +383,7 @@ class AuditReportExportSection(BaseModel):
     name: str
     score: float
     total_passed: int
-    total_partial: int = 0
+    total_partial: int
     total_failed: int
     total_not_applicable: int
     findings: List[FindingResponse] = []
@@ -434,7 +400,7 @@ class AuditReportExportRequest(BaseModel):
     firmware_version_evaluated: Optional[str] = None
     score: float
     total_passed: int
-    total_partial: int = 0
+    total_partial: int
     total_failed: int
     total_not_applicable: int
     executed_at: datetime
@@ -456,51 +422,74 @@ PROFILE_CODE_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.\-]{1,49}$"
 class HardeningRuleImportItem(BaseModel):
     """Regla declarativa individual de un perfil importable."""
 
-    rule_id: str = Field(min_length=1, max_length=50)
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(min_length=1, max_length=50)
     title: str = Field(min_length=1, max_length=255)
     description: Optional[str] = None
     severity: RuleSeverity = RuleSeverity.MEDIUM
     scope: RuleScope = RuleScope.VDOM
-    target_endpoint: str = Field(min_length=1, max_length=100)
-    condition: Dict[str, Any]
+    entity: str = Field(min_length=1, max_length=100)
+    fields: List[str] = Field(default_factory=list)
+    entities: List[str] = Field(default_factory=list)
+    quantifier: str = "all"
+    logic: str = "AND"
+    checks: List[Dict[str, Any]] = Field(min_length=1)
+    where: Dict[str, Any] = Field(default_factory=dict)
+    precondition: Dict[str, Any] = Field(default_factory=dict)
+    require_non_empty: bool = False
+    aggregation: Optional[str] = None
+    requirement: Optional[str] = None
+    output_template: Dict[str, Any] = Field(default_factory=dict)
     remediation: Optional[str] = None
     rationale: Optional[str] = None
-    compliance_criterion: Optional[str] = None
-    finding_explanation: Optional[str] = None
     category: Optional[str] = Field(default=None, max_length=100)
     compatibility: Optional[Dict[str, Any]] = None
+    min_version: Optional[str] = None
+    max_version: Optional[str] = None
 
-    @model_validator(mode="before")
+    @field_validator("quantifier")
     @classmethod
-    def _accept_catalog_keys(cls, data: Any) -> Any:
-        """Acepta el formato de cat?logo (id/name/default_severity/target_entity/rule_spec)."""
-        if not isinstance(data, dict):
-            return data
-        data = dict(data)
-        for legacy, current in (
-            ("id", "rule_id"),
-            ("name", "title"),
-            ("default_severity", "severity"),
-            ("target_entity", "target_endpoint"),
-            ("rule_spec", "condition"),
-        ):
-            if legacy in data and current not in data:
-                data[current] = data.pop(legacy)
-        return data
+    def _validate_quantifier(cls, value: str) -> str:
+        from app.hardening.engine.resolver import validate_quantifier
 
-    @field_validator("condition")
-    @classmethod
-    def _condition_not_empty(cls, value: Dict[str, Any]) -> Dict[str, Any]:
-        if not value:
-            raise ValueError("La condici?n de la regla no puede estar vac?a.")
+        validate_quantifier(value)
         return value
+
+    @field_validator("logic")
+    @classmethod
+    def _validate_logic(cls, value: str) -> str:
+        from app.hardening.engine.resolver import validate_logic
+
+        validate_logic(value)
+        return value
+
+    @field_validator("checks")
+    @classmethod
+    def _validate_checks(cls, value: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        from app.hardening.engine.resolver import validate_check_node
+
+        for check in value:
+            validate_check_node(check, "import")
+        return value
+
+    @model_validator(mode="after")
+    def _validate_version_bounds(self) -> "HardeningRuleImportItem":
+        from app.hardening.engine._helpers import check_version_bounds
+
+        check_version_bounds(None, self.min_version, self.max_version)
+        if self.compatibility:
+            check_version_bounds(
+                None, self.compatibility.get("min_version"), self.compatibility.get("max_version")
+            )
+        return self
 
 
 def _ensure_unique_rule_ids(rules: Optional[List[HardeningRuleImportItem]]) -> None:
     if not rules:
         return
     seen: set[str] = set()
-    duplicated = {r.rule_id for r in rules if r.rule_id in seen or seen.add(r.rule_id)}
+    duplicated = {r.id for r in rules if r.id in seen or seen.add(r.id)}
     if duplicated:
         raise ValueError(f"rule_id duplicados en el payload: {sorted(duplicated)}")
 
@@ -538,9 +527,9 @@ class HardeningProfileUpdateRequest(BaseModel):
 
 
 class HardeningRuleDetailResponse(HardeningRuleImportItem):
-    """Regla de un perfil; `id` es su UUID y `rule_id` su código funcional."""
+    """Regla plana con su identificador de base de datos."""
 
-    id: uuid.UUID
+    database_id: uuid.UUID
     profile_id: uuid.UUID
     is_enabled: bool = True
 

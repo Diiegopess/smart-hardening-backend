@@ -16,7 +16,8 @@ from app.hardening.dependencies import (
 )
 from app.hardening.exceptions import HardeningException, InvalidExecutionPayloadException
 from app.hardening.models import ExecutionType, FindingStatus, RuleScope
-from app.hardening.schemas import AuditConnectionConfig
+from app.hardening.repository import HardeningRepository
+from app.hardening.schemas import AuditConnectionConfig, AuditReportResponse
 from app.hardening.service import HardeningService
 from app.infrastructure.integrations.exceptions import IntegrationHTTPError
 from app.infrastructure.integrations.fortinet.provider import FortinetSyntaxProvider
@@ -37,7 +38,7 @@ def audit_setup():
             target_entity="system/global",
             rule_spec={
                 "checks": [
-                    {"field": "hostname", "operator": "equals", "expected": "test"}
+                    {"field": "hostname", "operator": "equals", "value": "test"}
                 ]
             },
         ),
@@ -47,8 +48,8 @@ def audit_setup():
             target_entity="vpn/ssl/settings",
             rule_spec={
                 "checks": [
-                    {"field": "status", "operator": "equals", "expected": "disable"},
-                    {"field": "port", "operator": "equals", "expected": 443},
+                    {"field": "status", "operator": "equals", "value": "disable"},
+                    {"field": "port", "operator": "equals", "value": 443},
                 ]
             },
         ),
@@ -90,7 +91,7 @@ def audit_setup():
     return service, repository, fetcher, connection
 
 
-async def test_full_audit_routes_scopes_and_preserves_partial_counts(audit_setup):
+async def test_full_audit_routes_scopes_and_counts_partial_controls(audit_setup):
     service, repository, fetcher, connection = audit_setup
     partitions = [(uuid4(), "root"), (uuid4(), "CONTABLE")]
 
@@ -256,7 +257,7 @@ async def test_forbidden_resource_marks_all_its_rules_na_and_continues(audit_set
         HardeningFactory.build_rule(
             scope=RuleScope.GLOBAL, target_entity=entity,
             rule_spec={"checks": [
-                {"field": "hostname", "operator": "equals", "expected": "test"}
+                {"field": "hostname", "operator": "equals", "value": "test"}
             ]},
         )
         for entity in ("system/global", "system/global", "system/ha")
@@ -298,7 +299,7 @@ async def test_live_hardware_compatibility_uses_observed_disk_not_serial(
             target_entity="log.disk/setting",
             compatibility={"required_capabilities": ["has_local_disk"]},
             rule_spec={"checks": [
-                {"field": "status", "operator": "equals", "expected": "enable"}
+                {"field": "status", "operator": "equals", "value": "enable"}
             ]},
         )
     ]
@@ -363,7 +364,6 @@ async def test_full_audit_builds_single_volatile_master_report_with_consolidated
     assert saved["device_id"] == device_id
     assert saved["partition_id"] is None
     assert (saved["total_passed"], saved["total_partial"], saved["total_failed"]) == (1, 2, 0)
-    # Promedio de ámbitos: GLOBAL 100 + root 50 + CONTABLE 50.
     assert saved["score"] == pytest.approx(66.67)
     assert result["overall_score"] == saved["score"]
     assert [f["partition_id"] for f in saved["findings_data"]] == [
@@ -374,6 +374,27 @@ async def test_full_audit_builds_single_volatile_master_report_with_consolidated
     assert result["global_chassis_report"]["id"] == result["id"]
 
 
+async def test_partial_finding_survives_report_construction_and_serialization():
+    rule = HardeningFactory.build_rule(scope=RuleScope.GLOBAL)
+    report = await HardeningRepository(SimpleNamespace()).build_audit_report(
+        execution_type=ExecutionType.FULL_STANDARD,
+        score=87.5,
+        total_passed=0,
+        total_partial=1,
+        total_failed=0,
+        total_not_applicable=0,
+        findings_data=[{
+            "rule_id": rule.id, "status": FindingStatus.PARTIAL,
+            "compliance_score": 87.5, "severity": rule.default_severity,
+        }],
+        rules=[rule],
+    )
+    serialized = AuditReportResponse.model_validate(report).model_dump(mode="json")
+    assert serialized["total_partial"] == 1
+    assert serialized["findings"][0]["status"] == "PARTIAL"
+    assert serialized["findings"][0]["compliance_score"] == 87.5
+
+
 @pytest.mark.parametrize("indexed", [False, True])
 async def test_full_audit_isolates_interfaces_returned_by_global_table(audit_setup, indexed):
     service, repository, fetcher, connection = audit_setup
@@ -382,11 +403,10 @@ async def test_full_audit_isolates_interfaces_returned_by_global_table(audit_set
             scope=RuleScope.VDOM,
             target_entity="system/interface",
             rule_spec={
-                "type": "collection",
                 "checks": [{
                     "field": "allowaccess",
-                    "operator": "disjoint_tokens",
-                    "forbidden": ["http", "https"],
+                    "operator": "not_contains_any",
+                    "value": ["http", "https"],
                 }],
             },
         )
@@ -409,8 +429,8 @@ async def test_full_audit_isolates_interfaces_returned_by_global_table(audit_set
     root, contable = report["partition_reports"]
     assert root["total_passed"] == 1
     assert contable["total_failed"] == 1
-    assert "[contable-unsafe]" in contable["findings"][0]["current_value"]
-    assert "other-unsafe" not in contable["findings"][0]["current_value"]
+    assert "contable-unsafe" in contable["findings"][0]["details"]["evidence_summary"]
+    assert "other-unsafe" not in contable["findings"][0]["details"]["evidence_summary"]
     assert len(payload["results"]) == 3
     assert fetcher.fetch_endpoints_data.await_args_list[0].kwargs["endpoint_targets"] == {
         "system/interface": "root"
@@ -425,10 +445,9 @@ async def test_raw_dump_is_isolated_before_partition_evaluation(audit_setup):
             scope=RuleScope.VDOM,
             target_entity="system/interface",
             rule_spec={
-                "type": "collection",
                 "checks": [{
-                    "field": "allowaccess", "operator": "disjoint_tokens",
-                    "forbidden": ["http", "https"],
+                    "field": "allowaccess", "operator": "not_contains_any",
+                    "value": ["http", "https"],
                 }],
             },
         )

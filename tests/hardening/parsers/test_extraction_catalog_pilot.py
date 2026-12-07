@@ -117,7 +117,7 @@ async def test_canonical_and_synthetic_alias_produce_equivalent_results(
     )
 
     assert canonical["status"] == alias["status"] == alternative_section["status"] == expected_status
-    assert canonical["current_value"] == alias["current_value"] == alternative_section["current_value"]
+    assert canonical["details"]["finding_translation"] == alias["details"]["finding_translation"] == alternative_section["details"]["finding_translation"]
 
 
 @pytest.mark.anyio
@@ -126,14 +126,14 @@ async def test_non_compliant_explicit_value_does_not_fall_through_to_next_name(s
         _global("    set synthetic-admin-idle 480\n    set unrelated-field 10\n")
     )
     assert finding["status"] == FindingStatus.FAILED
-    assert "480" in finding["current_value"]
+    assert "480" in finding["details"]["evidence_summary"]
 
 
 @pytest.mark.anyio
 async def test_absence_is_failed_finding_while_conflict_is_explicit_error(synthetic_catalog):
     absent = await _audit(_global('    set hostname "fw"\n'))
     assert absent["status"] == FindingStatus.FAILED
-    assert "ausente" in absent["current_value"]
+    assert "ausente" in absent["details"]["evidence_summary"]
 
     with pytest.raises(ConfigParsingError) as excinfo:
         await _audit(_global("    set admintimeout 10\n    set synthetic-admin-idle 480\n"))

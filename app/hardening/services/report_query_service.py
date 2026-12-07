@@ -83,8 +83,6 @@ class ReportQueryService:
                 target_entity=getattr(rule, "target_entity", "") or "",
                 compatibility=getattr(rule, "compatibility", None) or {},
                 is_enabled=rule.is_enabled,
-                compliance_criterion=rule_spec.get("compliance_criterion"),
-                finding_explanation=rule_spec.get("finding_explanation"),
                 rationale=rule_spec.get("rationale"),
             )
             grouped.setdefault(cat, []).append(item)

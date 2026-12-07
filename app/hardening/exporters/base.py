@@ -1,21 +1,85 @@
 """Interfaz base para exportadores de reportes de auditoría."""
 
+import logging
 import re
 from abc import ABC, abstractmethod
-from typing import ClassVar
+from dataclasses import dataclass
+from typing import ClassVar, Mapping
 
 from app.hardening.models import AuditFinding, AuditReport, RuleSeverity
 from app.hardening.schemas import AuditReportExportRequest, FindingResponse
-from app.hardening.presentation.presenters import (
-    default_observed_summary,
-    format_structured_evidence,
-    normalize_fortios_text,
-    present_finding,
-    status_label,
-)
-from app.hardening.presentation.catalog import (
-    DEFAULT_HARDENING_PRESENTATION_CATALOG,
-    HardeningPresentationCatalog,
+from app.hardening.evidence import protect_evidence_value
+
+logger = logging.getLogger(__name__)
+_COLLECTION_SUMMARY_THRESHOLD = 10
+
+
+@dataclass(frozen=True)
+class HardeningPresentationCatalog:
+    status_labels: Mapping[str, str]
+    messages: Mapping[str, str]
+    export_labels: Mapping[str, str]
+    unclassified_status: str
+
+
+DEFAULT_HARDENING_PRESENTATION_CATALOG = HardeningPresentationCatalog(
+    status_labels={
+        "passed": "Cumple",
+        "partial": "Parcial",
+        "failed": "No cumple",
+        "not_applicable": "No aplica",
+    },
+    messages={
+        "export_status_score": "{status} ({score}%)",
+        "export_scope_partition": "{scope}: {partition}",
+        "export_evidence_counts": (
+            "Objetos evaluados: {total} | Cumplen: {passed} | "
+            "No cumplen: {failed} | Sin resultado: {unknown}"
+        ),
+        "export_evidence_fields": "Campos evaluados: {fields}",
+        "export_evidence_missing_fields": "Objetos sin información de campos: {count}",
+        "export_section_metrics": (
+            "{score_label}: {score:.1f}% | {approved_label}: {approved} | "
+            "{partial_label}: {partial} | "
+            "{failed_label}: {failed} | {not_applicable_label}: {not_applicable}"
+        ),
+    },
+    export_labels={
+        "report_title": "Reporte Ejecutivo de Hardening",
+        "evaluation_id": "ID Evaluación",
+        "device": "Dispositivo",
+        "execution_date": "Fecha de Ejecución",
+        "global_score": "Puntaje Global",
+        "score": "Puntaje",
+        "compliance_score": "Puntaje de Cumplimiento",
+        "approved": "Aprobadas",
+        "partial": "Parciales",
+        "failed": "Fallidas",
+        "not_applicable": "No Aplica",
+        "not_applicable_plural": "No aplican",
+        "section_details": "Detalle de Hallazgos",
+        "findings_details": "Detalle de Hallazgos",
+        "rule_id": "Regla ID",
+        "control": "Control",
+        "control_and_criterion": "Control y criterio",
+        "criterion": "Criterio de cumplimiento",
+        "scope": "Ámbito",
+        "status": "Estado",
+        "severity": "Severidad",
+        "observed_result": "Resultado observado",
+        "technical_evidence": "Evidencia técnica",
+        "missing_evidence_fields": "Sin campos disponibles",
+        "risk_purpose": "Riesgo / propósito",
+        "defaulted_fields": "Campos evaluados con valor predeterminado",
+        "recommended_action": "Acción recomendada",
+        "partition": "Partición",
+        "missing_value": "N/A",
+        "severity_critical": "Crítico",
+        "severity_high": "Alto",
+        "severity_medium": "Medio",
+        "severity_low": "Bajo",
+    },
+    unclassified_status="Sin clasificar",
 )
 
 
@@ -48,21 +112,6 @@ def ordered_report_findings(
 
 def _normalized_field(value: str) -> str:
     return " ".join(value.split()).casefold()
-
-
-def _without_expected_lines(
-    value: str | None, catalog: HardeningPresentationCatalog
-) -> str | None:
-    if not value:
-        return value
-    prefix = catalog.messages["expected_label"].split("{values}", 1)[0].strip()
-    if not prefix:
-        return value
-    lines = [
-        line for line in value.splitlines()
-        if not line.lstrip().casefold().startswith(prefix.casefold())
-    ]
-    return "\n".join(lines).strip() or None
 
 
 def export_label(catalog: HardeningPresentationCatalog, key: str) -> str:
@@ -101,6 +150,47 @@ def _append_presentation_field(
     seen_values.add(normalized)
 
 
+def _collection_evidence_summary(
+    evidence: object, catalog: HardeningPresentationCatalog
+) -> str | None:
+    if not isinstance(evidence, list) or len(evidence) < _COLLECTION_SUMMARY_THRESHOLD:
+        return None
+    if not all(
+        isinstance(group, dict)
+        and isinstance(group.get("observations", []), list)
+        and all(isinstance(observation, dict) for observation in group.get("observations", []))
+        for group in evidence
+    ):
+        logger.warning("No se puede resumir una evidencia estructurada malformada.")
+        return None
+
+    passed = sum(group.get("matched") is True for group in evidence)
+    failed = sum(group.get("matched") is False for group in evidence)
+    lines = [catalog.messages["export_evidence_counts"].format(
+        total=len(evidence), passed=passed, failed=failed,
+        unknown=len(evidence) - passed - failed,
+    )]
+    fields: dict[str, None] = {}
+    missing_fields = 0
+    for group in evidence:
+        group_fields = [
+            field.strip()
+            for observation in group.get("observations", [])
+            if isinstance((field := observation.get("field")), str) and field.strip()
+        ]
+        if not group_fields:
+            missing_fields += 1
+        fields.update(dict.fromkeys(group_fields))
+    lines.append(catalog.messages["export_evidence_fields"].format(
+        fields=", ".join(fields) or catalog.export_labels["missing_evidence_fields"],
+    ))
+    if missing_fields:
+        lines.append(catalog.messages["export_evidence_missing_fields"].format(
+            count=missing_fields,
+        ))
+    return "\n".join(lines)
+
+
 def finding_fields(
     finding: AuditFinding | FindingResponse,
     section_name: str | None = None,
@@ -108,7 +198,10 @@ def finding_fields(
 ) -> tuple[tuple[str, str], ...]:
     """Fichas Word/PDF con contenido claro generado por una única capa."""
     labels = catalog.export_labels
-    presentation = present_finding(finding, catalog)
+    details = getattr(finding, "details", None)
+    if details is not None and not isinstance(details, dict):
+        details = details.model_dump(exclude_unset=True)
+    details = details or {}
     scope = finding.scope.value if finding.scope is not None else None
     scope_label = (
         catalog.messages["export_scope_partition"].format(
@@ -127,7 +220,7 @@ def finding_fields(
     description = (
         finding.rule_description or finding.rule_name or labels["missing_value"]
     )
-    criterion = presentation["compliance_criterion"]
+    criterion = finding.expected_value
     same_control_and_criterion = bool(
         criterion and _normalized_field(description) == _normalized_field(criterion)
     )
@@ -150,7 +243,9 @@ def finding_fields(
             (
                 labels["status"],
                 catalog.messages["export_status_score"].format(
-                    status=status_label(finding.status, catalog),
+                    status=catalog.status_labels.get(
+                        finding.status.value.casefold(), catalog.unclassified_status
+                    ),
                     score=finding.compliance_score,
                 ),
             ),
@@ -160,55 +255,37 @@ def finding_fields(
     seen_values = {_normalized_field(value) for _, value in fields}
     if same_control_and_criterion:
         seen_values.add(_normalized_field(criterion))
-    observed_summary = presentation["observed_summary"]
-    if observed_summary == default_observed_summary(finding.status, catalog):
-        observed_summary = None
-    technical_evidence = format_structured_evidence(
-        getattr(finding, "details", None),
-        catalog,
-        include_expected=False,
-        protect_sensitive=True,
-    )
-    if not technical_evidence:
-        technical_evidence = presentation["technical_evidence"]
-        if getattr(finding, "is_collection", False):
-            stored_evidence = getattr(finding, "technical_evidence", None)
-            summary_prefix = catalog.messages["collection_result_summary"].split("{status}", 1)[0]
-            if stored_evidence and not stored_evidence.startswith(summary_prefix):
-                technical_evidence = stored_evidence
-            elif finding.current_value:
-                technical_evidence = normalize_fortios_text(finding.current_value, catalog)
-    technical_evidence = _without_expected_lines(technical_evidence, catalog)
+    observed_summary = details.get("finding_translation") or getattr(finding, "reason", None)
+    original_evidence = details.get("evidence_summary")
+    technical_evidence = _collection_evidence_summary(details.get("evidence"), catalog)
+    if technical_evidence:
+        if observed_summary and original_evidence and (
+            _normalized_field(observed_summary) == _normalized_field(original_evidence)
+        ):
+            observed_summary = None
+    else:
+        technical_evidence = original_evidence
     defaulted_fields = getattr(finding, "defaulted_fields", None) or {}
     for label, value in (
         (labels["observed_result"], observed_summary),
-        (labels["interpretation"], presentation["finding_explanation"]),
         (labels["technical_evidence"], technical_evidence),
-        (labels["risk_purpose"], presentation["rationale"]),
+        (labels["risk_purpose"], finding.rule_rationale),
         (
             labels["defaulted_fields"],
             ", ".join(
-                f"{field}: {value}" for field, value in defaulted_fields.items()
+                f"{field}: {protect_evidence_value(field, str(value))}"
+                for field, value in defaulted_fields.items()
             )
             if defaulted_fields
             else None,
         ),
     ):
         _append_presentation_field(fields, label, value, seen_values)
-    remediation = presentation["remediation"]
     remediation_cmd = getattr(finding, "remediation_cmd", None)
     if isinstance(remediation_cmd, str):
         remediation_cmd = remediation_cmd.strip() or None
-    if remediation:
-        _append_presentation_field(
-            fields, labels["recommended_action"], remediation, seen_values
-        )
     if remediation_cmd:
-        command_label = labels["remediation_command"]
-        command_value = remediation_cmd
-        if not remediation:
-            command_label = labels["recommended_action"]
-        _append_presentation_field(fields, command_label, command_value, seen_values)
+        _append_presentation_field(fields, labels["recommended_action"], remediation_cmd, seen_values)
     return tuple(fields)
 
 

@@ -141,6 +141,7 @@
       "endpoint": "cmdb/firewall/dos-policy",
       "cli_commands": ["config firewall DoS-policy"],
       "entity_type": "collection",
+      "id_alias": "policyid",
       "field_aliases": {
         "policyid": ["policyid", "id", "name"],
         "status": ["status", "state"]
@@ -158,6 +159,7 @@
       "endpoint": "cmdb/firewall/local-in-policy",
       "cli_commands": ["config firewall local-in-policy"],
       "entity_type": "collection",
+      "id_alias": "policyid",
       "field_aliases": {
         "policyid": ["policyid", "id", "name"],
         "intf": ["intf", "interface"],
@@ -181,6 +183,7 @@
       "endpoint": "cmdb/firewall/policy",
       "cli_commands": ["config firewall policy"],
       "entity_type": "collection",
+      "id_alias": "policyid",
       "field_aliases": {
         "policyid": ["policyid", "id", "name"],
         "status": ["status", "state"],
@@ -448,7 +451,7 @@
     "network/wan_interface": {
       "endpoint": "cmdb/network/wan_interface",
       "cli_commands": [],
-      "depends_on_cli": ["system interface", "router static", "system sdwan"],
+      "depends_on_cli": ["system interface", "router static", "system sdwan", "system virtual-wan-link"],
       "entity_type": "collection",
       "shared_global": true,
       "synthetic_handler": "wan_interface",
@@ -491,6 +494,7 @@
       "endpoint": "cmdb/system/admin",
       "cli_commands": ["config system admin"],
       "entity_type": "collection",
+      "nested_id_aliases": {"gui-dashboard": "id"},
       "field_aliases": {
         "trusthost1": ["trusthost1", "trust-host1", "trust_host1"],
         "trusthost2": ["trusthost2", "trust-host2", "trust_host2"],
@@ -878,6 +882,7 @@
       "endpoint": "cmdb/system/sdwan",
       "cli_commands": ["config system sdwan", "config system virtual-wan-link"],
       "entity_type": "single_record",
+      "nested_id_aliases": {"members": "seq-num", "service": "id"},
       "field_aliases": {
         "status": ["status", "state"]
       },
@@ -931,6 +936,8 @@
       "endpoint": "cmdb/system.snmp/community",
       "cli_commands": ["config system snmp community"],
       "entity_type": "collection",
+      "id_alias": "id",
+      "nested_id_aliases": {"hosts": "id", "hosts6": "id"},
       "field_aliases": {
         "status": ["status", "state"],
         "query-v1-status": ["query-v1-status", "query_v1_status"],

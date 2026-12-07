@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from app.hardening.parsers.fortios_conf_parser import FortiOSConfParser
-from app.hardening.engine.declarative import DeclarativeRuleEngine
+from app.hardening.engine.evaluator import HardeningEvaluator
 from app.hardening.models import FindingStatus
 from app.infrastructure.integrations.fortinet.normalizers.network_normalizer import (
     FortinetNetworkNormalizer,
@@ -233,33 +233,24 @@ config system interface
 end
 '''
     parsed = FortiOSConfParser().parse(raw, WAN_RULE)
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"target_entity": "network/wan_interface"},
-        rule_spec={"checks": [
-            {"field": "allowaccess", "operator": "disjoint_tokens", "forbidden": ["https"]},
-        ]},
-        raw_dump=parsed.cmdb_dump,
-    )
-    assert result.status == FindingStatus.NOT_APPLICABLE
-    assert "indeterminada" in result.current_value
+    rule = {"id": "WAN", "title": "WAN", "entity": "network/wan_interface",
+            "checks": [{"field": "allowaccess", "operator": "not_contains_any",
+                        "value": ["https"]}]}
+    finding = HardeningEvaluator().evaluate_rules([rule], parsed.cmdb_dump).findings[0]
+    assert finding["status"] == FindingStatus.NOT_APPLICABLE
+    assert "indeterminada" in finding["details"]["evidence_summary"]
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("code,bad_field,bad_value", [
-    ("CIS-1.3", "allowaccess", ["https"]),
-    ("CIS-2.3.3", "allowaccess", ["ping"]),
-    ("CIS-4.1.6", "scan-botnet-connections", "disable"),
-])
-def test_builtin_wan_rules_evaluate_every_candidate(code, bad_field, bad_value):
-    benchmark = Path(__file__).resolve().parents[3] / "app" / "hardening" / "benchmarks" / "cis" / "fortigate_7.4x_v1.0.1.json"
+def test_builtin_wan_rule_evaluates_every_candidate():
+    benchmark = Path(__file__).resolve().parents[3] / "app" / "hardening" / "benchmarks" / "cis" / "CIS_FortiGate_Benchmark.json"
     rules = json.loads(benchmark.read_text(encoding="utf-8"))["rules"]
-    rule = next(rule for rule in rules if rule.get("id") == code)
+    rule = next(rule for rule in rules if rule["id"] == "CIS-FGT-1.3")
     good = {"name": "port3", "allowaccess": [], "scan-botnet-connections": "block"}
-    bad = {**good, "name": "port4", bad_field: bad_value}
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta=rule, rule_spec=rule["rule_spec"],
-        raw_dump={"network/wan_interface": {"results": [good, bad]}},
-    )
-    assert result.status == FindingStatus.PARTIAL
-    assert result.compliance_score == 50
-    assert "port4" in result.current_value
+    bad = {**good, "name": "port4", "allowaccess": ["https"]}
+    finding = HardeningEvaluator().evaluate_rules(
+        [rule], {"network/wan_interface": {"results": [good, bad]}}
+    ).findings[0]
+    assert finding["status"] == FindingStatus.FAILED
+    assert finding["compliance_score"] == 50
+    assert "port4" in finding["details"]["evidence_summary"]

@@ -19,5 +19,6 @@ class BaseConfigFetcher(ABC):
         serial_number: Optional[str] = None,
         has_vdom_enabled: bool = True,
         api_capabilities: Optional[Dict[str, Any]] = None,
+        normalize: bool = True,
     ) -> Dict[str, Any]:
         ...

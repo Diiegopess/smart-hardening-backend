@@ -217,7 +217,7 @@ class HardeningAPI:
             # Sin encabezado FortiOS no se interpreta su estructura; el consumidor lo rechaza.
             return BackupFileInspection(has_config_header=False, model=BackupMetadata().model)
         metadata = parser.inspect_metadata(file_content)
-        vdom_names = parser.inspect_vdom_names(file_content)
+        vdom_names = parser.inspect_vdom_names(file_content, metadata=metadata)
         return BackupFileInspection(
             has_config_header=has_header,
             model=metadata.model,

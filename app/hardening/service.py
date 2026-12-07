@@ -3,10 +3,13 @@
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from uuid import UUID
 
+from app.hardening.engine.entity_catalog import EntityCatalog
+from app.hardening.engine.evaluator import HardeningEvaluator
+from app.hardening.engine.entity_records import FieldResolver
 from app.hardening.engine.pipeline import AuditEvaluationPipeline
 from app.hardening.exceptions import BackupDeviceMismatchException, InvalidExecutionPayloadException
 from app.hardening.models import AuditReport, ExecutionType, HardeningProfile
-from app.hardening.parsers.fortios_conf_parser import FortiOSConfParser
+from app.hardening.parsers.topology import TopologyInspector
 from app.hardening.repository import HardeningRepository
 from app.hardening.schemas import (
     AuditConnectionConfig,
@@ -43,7 +46,10 @@ class HardeningService:
         self.repository = repository
         self.fetcher = fetcher
 
-        pipeline = AuditEvaluationPipeline()
+        entity_catalog = EntityCatalog.load()
+        pipeline = AuditEvaluationPipeline(
+            evaluator=HardeningEvaluator(field_resolver=FieldResolver(catalog=entity_catalog))
+        )
         network_normalizer = FortinetNetworkNormalizer()
         syntax_provider = (
             fetcher.provider if fetcher and hasattr(fetcher, "provider")
@@ -66,9 +72,9 @@ class HardeningService:
         self.backup_service = BackupAuditService(
             rule_resolver=rule_resolver,
             pipeline=pipeline,
-            syntax_provider=syntax_provider,
             network_normalizer=network_normalizer,
             repository=self.repository,
+            entity_catalog=entity_catalog,
         )
 
     # --- Consultas ---
@@ -273,7 +279,7 @@ class HardeningService:
         """
         if not expected_serial:
             return
-        file_serial = FortiOSConfParser().inspect_serial_number(file_content, filename)
+        file_serial = TopologyInspector.inspect_serial_number(file_content, filename)
         if file_serial and file_serial != expected_serial.strip().upper():
             raise BackupDeviceMismatchException(
                 expected_serial=expected_serial.strip().upper(), file_serial=file_serial

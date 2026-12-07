@@ -2,33 +2,26 @@
 """Parser universal de FortiOS basado en árbol con extracción cruda bajo demanda."""
 
 from dataclasses import dataclass, field
-import json
-import logging
 from pathlib import Path
-import shlex
-import time
-from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Union
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple, Union
 
 from app.hardening.engine._helpers import (
-    extract_rule_target,
+    extract_rule_entities,
+    filter_auditable_wan_interfaces,
     normalize_entity_key,
     read_rule_attr,
     register_dump_variants,
 )
 from app.hardening.engine.compatibility import RuleCompatibilityFilter
+from app.hardening.engine.entity_catalog import EntityCatalog
 from app.hardening.engine.partition import filter_partition_resources
+from app.hardening.exceptions import ConfigParsingError
 from app.hardening.models import HardeningRule, RuleScope
+from app.hardening.parsers.fortios_config_tree import FortiOSConfigTreeParser
 from app.hardening.parsers.topology import BackupMetadata, TopologyInspector
 from app.infrastructure.integrations.fortinet.normalizers.network_normalizer import (
     FortinetNetworkNormalizer,
 )
-from app.infrastructure.integrations.fortinet.provider import FortinetSyntaxProvider
-from app.infrastructure.integrations.fortinet.schemas import (
-    BackupCliSectionsProfile,
-    CliSectionConfig,
-)
-
-logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -37,63 +30,27 @@ class ParsedBackupResult:
     cmdb_dump: Dict[str, Any] = field(default_factory=dict)
 
 
-class FortiOSConfParser:
+class FortiOSConfParser(FortiOSConfigTreeParser):
     """
     Parser agnóstico de sintaxis CLI FortiOS estructurado en árbol en memoria.
     Extrae bloques crudos bajo demanda guiado exclusivamente por el perfil de entidades.
     """
 
-    BLOCK_START = "config "
-    ITEM_START = "edit "
-    SET_CMD = "set "
-    BLOCK_END_TOKENS = frozenset({"end", "next"})
-    ROOT_CONTAINERS = frozenset({"vdom", "global"})
-    DEFAULT_VDOM = "root"
-    GLOBAL_SCOPE = "global"
-
     def __init__(
         self,
         cli_sections_path: Optional[Path] = None,
-        syntax_provider: Optional[FortinetSyntaxProvider] = None,
         network_normalizer: Optional[FortinetNetworkNormalizer] = None,
         topology_inspector: Optional[TopologyInspector] = None,
         sections_profile: Optional[Dict[str, Any]] = None,
+        catalog: Optional[EntityCatalog] = None,
         **kwargs,
     ) -> None:
-        self._profile = BackupCliSectionsProfile()
-        self.sections_profile: Dict[str, Any] = {}
+        if catalog is not None and (sections_profile is not None or cli_sections_path is not None):
+            raise ValueError("Proporcione un catálogo o un perfil, no ambos.")
+        if catalog is None:
+            catalog = EntityCatalog(sections_profile) if sections_profile is not None else EntityCatalog.load(cli_sections_path)
+        super().__init__(catalog.sections)
 
-        if sections_profile is not None:
-            self._profile = self._load_profile_definition({"entities": sections_profile})
-            self.sections_profile = {
-                normalize_entity_key(k): v
-                for k, v in sections_profile.items()
-                if isinstance(v, dict)
-            }
-        else:
-            profile_path = cli_sections_path or (
-                Path(__file__).resolve().parents[2]
-                / "infrastructure"
-                / "integrations"
-                / "fortinet"
-                / "profiles"
-                / "fortigate_entity_sections.json"
-            )
-            if profile_path.exists():
-                try:
-                    with profile_path.open("r", encoding="utf-8") as f:
-                        raw_data = json.load(f)
-                        self._profile = self._load_profile_definition(raw_data)
-                        raw_entities = raw_data.get("entities", {})
-                        self.sections_profile = {
-                            normalize_entity_key(k): v
-                            for k, v in raw_entities.items()
-                            if isinstance(v, dict)
-                        }
-                except Exception as e:
-                    logger.warning("[CONF PARSER] No se pudo cargar perfil %s: %s", profile_path, e)
-
-        self._syntax_provider = syntax_provider or FortinetSyntaxProvider()
         self._network_normalizer = network_normalizer or FortinetNetworkNormalizer()
         self.topology = topology_inspector or TopologyInspector()
 
@@ -101,236 +58,6 @@ class FortiOSConfParser:
             "system_status": self._build_status_payload,
             "wan_interface": self._build_wan_payload,
         }
-
-    def _load_profile_definition(self, raw_data: Dict[str, Any]) -> BackupCliSectionsProfile:
-        entities_raw = raw_data.get("entities", {})
-        processed: Dict[str, CliSectionConfig] = {}
-        for key, val in entities_raw.items():
-            norm_key = normalize_entity_key(key)
-            if isinstance(val, str):
-                processed[norm_key] = CliSectionConfig(
-                    cli_commands=[val], field_aliases={}, defaults=[]
-                )
-            elif isinstance(val, dict):
-                processed[norm_key] = CliSectionConfig.model_validate(val)
-        return BackupCliSectionsProfile(entities=processed)
-
-    # --- Tokenización y Lectura Sintáctica del AST ---
-
-    @staticmethod
-    def _safe_cast(val: str) -> Union[int, str]:
-        if val.isdigit() and (len(val) == 1 or not val.startswith("0")):
-            return int(val)
-        return val
-
-    def _tokenize_value(self, raw_val: str) -> Any:
-        raw_val = raw_val.strip()
-        if not raw_val:
-            return ""
-        try:
-            tokens = shlex.split(raw_val)
-        except ValueError:
-            tokens = raw_val.split()
-
-        if not tokens:
-            return ""
-        if len(tokens) == 1:
-            return self._safe_cast(tokens[0])
-        return [self._safe_cast(t) for t in tokens]
-
-    @classmethod
-    def _skip_block(cls, lines: List[str], start_idx: int) -> int:
-        depth = 1
-        i = start_idx
-        n = len(lines)
-        while i < n and depth > 0:
-            stripped = lines[i].strip()
-            if stripped.startswith(cls.BLOCK_START):
-                depth += 1
-            elif stripped == "end":
-                depth -= 1
-            i += 1
-        return i
-
-    @staticmethod
-    def _consume_multiline_quoted(
-        lines: List[str], start_idx: int, initial_val: str
-    ) -> Tuple[int, str]:
-        """Consolida valores 'set' que abren comillas dobles en una línea y cierran en líneas posteriores."""
-        buffer = [initial_val[1:]]
-        i = start_idx + 1
-        n = len(lines)
-        while i < n:
-            raw_line = lines[i]
-            stripped = raw_line.rstrip()
-            if stripped.endswith('"') and not stripped.endswith('\\"'):
-                buffer.append(stripped[:-1])
-                return i + 1, "\n".join(buffer)
-            buffer.append(raw_line)
-            i += 1
-        return i, "\n".join(buffer)
-
-    def _parse_block(
-        self,
-        lines: List[str],
-        start_idx: int,
-        target_blocks: Optional[Set[str]] = None,
-        lines_counter: Optional[List[int]] = None,
-    ) -> Tuple[int, Dict[str, Any]]:
-        content_dict: Dict[str, Any] = {}
-        results_list: List[Dict[str, Any]] = []
-        i = start_idx
-        n = len(lines)
-
-        while i < n:
-            stripped = lines[i].strip()
-            if not stripped or stripped.startswith("#"):
-                i += 1
-                if lines_counter is not None:
-                    lines_counter[0] += 1
-                continue
-
-            if stripped in self.BLOCK_END_TOKENS:
-                if lines_counter is not None:
-                    lines_counter[0] += 1
-                if results_list:
-                    content_dict["results"] = results_list
-                return i + 1, content_dict
-
-            if stripped.startswith(self.BLOCK_START):
-                raw_block = stripped.split(" ", 1)[1].strip("\"'")
-                sub_block = raw_block.lower()
-                is_container = sub_block in self.ROOT_CONTAINERS
-
-                if target_blocks and not is_container and sub_block not in target_blocks:
-                    i = self._skip_block(lines, i + 1)
-                    continue
-
-                if lines_counter is not None:
-                    lines_counter[0] += 1
-
-                child_targets = target_blocks if is_container else None
-                i, sub_content = self._parse_block(
-                    lines,
-                    i + 1,
-                    target_blocks=child_targets,
-                    lines_counter=lines_counter,
-                )
-
-                actual_content = (
-                    sub_content["results"]
-                    if isinstance(sub_content, dict) and list(sub_content.keys()) == ["results"]
-                    else sub_content
-                )
-
-                if results_list and isinstance(results_list[-1], dict):
-                    results_list[-1][raw_block] = actual_content
-                else:
-                    content_dict[raw_block] = actual_content
-                continue
-
-            if stripped.startswith(self.ITEM_START):
-                raw_name = stripped.split(" ", 1)[1].strip("\"'")
-                if lines_counter is not None:
-                    lines_counter[0] += 1
-
-                i, item_content = self._parse_block(
-                    lines,
-                    i + 1,
-                    target_blocks=target_blocks,
-                    lines_counter=lines_counter,
-                )
-                item_content["name"] = self._safe_cast(raw_name)
-                results_list.append(item_content)
-                continue
-
-            if stripped.startswith(self.SET_CMD):
-                if lines_counter is not None:
-                    lines_counter[0] += 1
-                parts = stripped.split(" ", 2)
-                if len(parts) >= 2:
-                    key = parts[1].strip()
-                    val = parts[2].strip() if len(parts) > 2 else ""
-
-                    if val.startswith('"') and (
-                        len(val) == 1 or not val.endswith('"') or val.endswith('\\"')
-                    ):
-                        next_i, parsed_val = self._consume_multiline_quoted(lines, i, val)
-                        if lines_counter is not None:
-                            lines_counter[0] += max(0, next_i - i - 1)
-                        i = next_i
-                    else:
-                        parsed_val = self._tokenize_value(val) if val else True
-                        i += 1
-
-                    if results_list and isinstance(results_list[-1], dict):
-                        results_list[-1][key] = parsed_val
-                    else:
-                        content_dict[key] = parsed_val
-                else:
-                    i += 1
-                continue
-
-            if lines_counter is not None:
-                lines_counter[0] += 1
-            i += 1
-
-        if results_list:
-            content_dict["results"] = results_list
-        return i, content_dict
-
-    def parse_full_tree(self, raw_text: str) -> Dict[str, Any]:
-        return self.parse_targeted_tree(raw_text, target_blocks=None)
-
-    def parse_targeted_tree(
-        self, raw_text: str, target_blocks: Optional[Set[str]] = None
-    ) -> Dict[str, Any]:
-        t_start = time.perf_counter()
-        lines = [line.rstrip("\r\n") for line in raw_text.splitlines()]
-        n = len(lines)
-
-        tree: Dict[str, Any] = {}
-        i = 0
-        lines_counter = [0]
-        clean_target_blocks = {b.lower() for b in target_blocks} if target_blocks else None
-
-        while i < n:
-            stripped = lines[i].strip()
-            if stripped.startswith(self.BLOCK_START):
-                block_name = stripped.split(" ", 1)[1].strip("\"'")
-                block_key = block_name.lower()
-                is_root_container = block_key in self.ROOT_CONTAINERS
-
-                if clean_target_blocks and not is_root_container and block_key not in clean_target_blocks:
-                    i = self._skip_block(lines, i + 1)
-                    continue
-
-                lines_counter[0] += 1
-                child_targets = clean_target_blocks if is_root_container else None
-                i, block_content = self._parse_block(
-                    lines,
-                    i + 1,
-                    target_blocks=child_targets,
-                    lines_counter=lines_counter,
-                )
-                tree[block_name] = block_content
-            else:
-                lines_counter[0] += 1
-                i += 1
-
-        elapsed_ms = (time.perf_counter() - t_start) * 1000
-        real_parsed = lines_counter[0]
-        if n > 0:
-            pct = ((n - real_parsed) / n) * 100
-            logger.info(
-                "[AST OPTIMIZADO POR DEMANDA] Líneas totales: %d | "
-                "Líneas procesadas en AST: %d (%.2f%% omitidas) | Tiempo: %.2f ms",
-                n,
-                real_parsed,
-                pct,
-                elapsed_ms,
-            )
-        return tree
 
     # --- Delegación de Topología ---
 
@@ -340,11 +67,15 @@ class FortiOSConfParser:
     def inspect_metadata(self, raw_text: str) -> BackupMetadata:
         return self.topology.inspect_metadata(raw_text)
 
-    def inspect_vdom_names(self, raw_text: str) -> List[str]:
-        return self.topology.inspect_vdom_names(raw_text)
+    def inspect_vdom_names(
+        self, raw_text: str, metadata: Optional[BackupMetadata] = None
+    ) -> List[str]:
+        return self.topology.inspect_vdom_names(raw_text, metadata=metadata)
 
-    def detect_evaluation_scopes(self, raw_text: str) -> List[Tuple[str, bool]]:
-        return self.topology.detect_evaluation_scopes(raw_text)
+    def detect_evaluation_scopes(
+        self, raw_text: str, metadata: Optional[BackupMetadata] = None
+    ) -> List[Tuple[str, bool]]:
+        return self.topology.detect_evaluation_scopes(raw_text, metadata=metadata)
 
     def inspect_hostname(
         self, raw_text: str, fallback_tree: Optional[Dict[str, Any]] = None
@@ -361,7 +92,9 @@ class FortiOSConfParser:
             or tree.get("system interface")
             or {}
         )
-        results = raw_intfs.get("results", []) if isinstance(raw_intfs, dict) else []
+        results = raw_intfs.get("results", []) if isinstance(raw_intfs, dict) else raw_intfs
+        if not isinstance(results, list):
+            return []
 
         interfaces: List[Dict[str, Any]] = []
         for item in results:
@@ -411,17 +144,6 @@ class FortiOSConfParser:
                     return res
         return None
 
-    def _collect_nested_endpoints(self, node: Any, entities: Set[str]) -> None:
-        if isinstance(node, dict):
-            ep = node.get("target_endpoint") or node.get("target_entity")
-            if isinstance(ep, str) and ep.strip():
-                entities.add(normalize_entity_key(ep))
-            for v in node.values():
-                self._collect_nested_endpoints(v, entities)
-        elif isinstance(node, list):
-            for item in node:
-                self._collect_nested_endpoints(item, entities)
-
     def _build_entities_map(
         self,
         rules: Optional[Sequence[Union[HardeningRule, Dict[str, Any]]]],
@@ -432,19 +154,7 @@ class FortiOSConfParser:
             for rule in rules:
                 scope = read_rule_attr(rule, "scope", RuleScope.VDOM)
                 scope_str = (scope.value if hasattr(scope, "value") else str(scope)).upper()
-                rule_targets: List[str] = []
-                primary_entity = extract_rule_target(rule)
-                if primary_entity:
-                    rule_targets.append(primary_entity)
-
-                nested_set: Set[str] = set()
-                spec = read_rule_attr(rule, "rule_spec") or read_rule_attr(rule, "condition") or {}
-                self._collect_nested_endpoints(spec, nested_set)
-                for ne in sorted(nested_set):
-                    if ne not in rule_targets:
-                        rule_targets.append(ne)
-
-                for entity in rule_targets:
+                for entity in extract_rule_entities(rule):
                     norm_key = normalize_entity_key(entity)
                     raw_clean = entity.strip().lstrip("/")
                     prev = entities_map.get(norm_key)
@@ -464,24 +174,23 @@ class FortiOSConfParser:
         if not rules:
             return None
 
+        entities = {
+            normalize_entity_key(entity)
+            for rule in rules
+            for entity in extract_rule_entities(rule)
+        }
+        return self._cli_blocks_for_entities(entities)
+
+    def _cli_blocks_for_entities(self, entities: Iterable[str]) -> Set[str]:
         target_cli_blocks: Set[str] = set(self.ROOT_CONTAINERS)
-        for rule in rules:
-            rule_entities: Set[str] = set()
-            entity = extract_rule_target(rule)
-            if entity:
-                rule_entities.add(normalize_entity_key(entity))
-
-            spec = read_rule_attr(rule, "rule_spec") or read_rule_attr(rule, "condition") or {}
-            self._collect_nested_endpoints(spec, rule_entities)
-
-            for norm_key in rule_entities:
-                entity_cfg = self.sections_profile.get(norm_key, {})
-                for cmd in entity_cfg.get("cli_commands", []):
-                    target_cli_blocks.add(cmd.replace(self.BLOCK_START, "").strip().lower())
-                for dep in entity_cfg.get("depends_on_cli", []):
-                    target_cli_blocks.add(dep.replace(self.BLOCK_START, "").strip().lower())
-                if not entity_cfg.get("synthetic_handler"):
-                    target_cli_blocks.add(norm_key.replace("/", " ").lower())
+        for norm_key in entities:
+            entity_cfg = self.sections_profile.get(norm_key, {})
+            for cmd in entity_cfg.get("cli_commands", []):
+                target_cli_blocks.add(cmd.replace(self.BLOCK_START, "").strip().lower())
+            for dep in entity_cfg.get("depends_on_cli", []):
+                target_cli_blocks.add(dep.replace(self.BLOCK_START, "").strip().lower())
+            if not entity_cfg.get("synthetic_handler"):
+                target_cli_blocks.add(norm_key.replace("/", " ").lower())
 
         return target_cli_blocks
 
@@ -497,7 +206,7 @@ class FortiOSConfParser:
         vdom_section = tree.get("vdom", {})
         vdom_results = vdom_section.get("results", []) if isinstance(vdom_section, dict) else []
         match = next((v for v in vdom_results if str(v.get("name")).lower() == active_vdom.lower()), None)
-        if match and len(match.keys()) > 1:
+        if match is not None:
             return match
         if not metadata.is_chassis_full:
             return tree
@@ -549,15 +258,22 @@ class FortiOSConfParser:
                 all_interfaces, active_vdom, require_owner=False
             )
 
-        routes_raw = self._deep_find(scope_root, "router static") or self._deep_find(tree, "router static")
+        routes_raw = self._deep_find(scope_root, "router static")
         routes = routes_raw.get("results", routes_raw) if isinstance(routes_raw, dict) else routes_raw
-        sdwan = self._deep_find(scope_root, "system sdwan") or self._deep_find(tree, "system sdwan")
+        sdwan = self._deep_find(scope_root, "system sdwan")
+        legacy_sdwan = self._deep_find(scope_root, "system virtual-wan-link")
+        if sdwan is not None and legacy_sdwan is not None:
+            raise ConfigParsingError("Se encontraron secciones alternativas de system/sdwan.")
+        if sdwan is None:
+            sdwan = legacy_sdwan
 
-        wan_extracted = self._network_normalizer.select_wan_interfaces(
-            all_interfaces if isinstance(all_interfaces, list) else [],
-            routes if isinstance(routes, list) else None,
-            sdwan if isinstance(sdwan, dict) else None,
-            target_vdom=None if is_global_request else active_vdom,
+        wan_extracted = filter_auditable_wan_interfaces(
+            self._network_normalizer.select_wan_interfaces(
+                all_interfaces if isinstance(all_interfaces, list) else [],
+                routes if isinstance(routes, list) else None,
+                sdwan if isinstance(sdwan, dict) else None,
+                target_vdom=None if is_global_request else active_vdom,
+            )
         )
         payload: Dict[str, Any] = {
             "http_method": "GET",
@@ -596,7 +312,7 @@ class FortiOSConfParser:
             if raw_section is not None:
                 return raw_section, False
 
-        if not is_global_request:
+        if not is_global_request and entity_cfg.get("shared_global"):
             global_node = tree.get(self.GLOBAL_SCOPE, tree)
             for bname in block_names:
                 raw_section = self._deep_find(global_node, bname)
@@ -663,7 +379,7 @@ class FortiOSConfParser:
         self,
         raw_text: str,
         rules: Optional[Sequence[Union[HardeningRule, Dict[str, Any]]]] = None,
-        target_vdom: str = DEFAULT_VDOM,
+        target_vdom: str = FortiOSConfigTreeParser.DEFAULT_VDOM,
         precomputed_tree: Optional[Dict[str, Any]] = None,
         precomputed_metadata: Optional[BackupMetadata] = None,
     ) -> ParsedBackupResult:
@@ -672,14 +388,18 @@ class FortiOSConfParser:
         is_global_request = active_vdom.lower() == self.GLOBAL_SCOPE
 
         entities_map = self._build_entities_map(rules, is_global_request)
-        target_cli_blocks = self.collect_target_cli_blocks(rules)
         tree = (
             precomputed_tree
             if precomputed_tree is not None
-            else self.parse_targeted_tree(raw_text, target_blocks=target_cli_blocks)
+            else self.parse_targeted_tree(
+                raw_text,
+                target_blocks=self._cli_blocks_for_entities(entities_map) if rules else None,
+            )
         )
         scope_root = self._resolve_scope_root(tree, metadata, active_vdom, is_global_request)
         cmdb_dump: Dict[str, Any] = {}
+        if not is_global_request and metadata.is_chassis_full and not scope_root:
+            return ParsedBackupResult(metadata=metadata, cmdb_dump=cmdb_dump)
 
         for norm_key, (rule_scope, original_entity_key) in entities_map.items():
             if not RuleCompatibilityFilter.is_scope_compatible(rule_scope, is_global_request):
@@ -706,7 +426,7 @@ class FortiOSConfParser:
         rules: Optional[Sequence[Union[HardeningRule, Dict[str, Any]]]] = None,
     ) -> Dict[str, ParsedBackupResult]:
         metadata = self.inspect_metadata(raw_text)
-        scopes = self.detect_evaluation_scopes(raw_text)
+        scopes = self.detect_evaluation_scopes(raw_text, metadata=metadata)
         target_cli_blocks = self.collect_target_cli_blocks(rules)
         precomputed_tree = self.parse_targeted_tree(raw_text, target_blocks=target_cli_blocks)
 

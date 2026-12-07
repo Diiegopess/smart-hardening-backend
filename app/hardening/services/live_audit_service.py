@@ -2,11 +2,19 @@
 """Servicio especializado en auditorías conectadas a firewalls en tiempo real."""
 
 from contextlib import asynccontextmanager
+from copy import deepcopy
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
-from app.hardening.engine._helpers import register_dump_variants
+from app.hardening.engine._helpers import (
+    extract_rule_entities,
+    extract_rule_target,
+    filter_auditable_wan_interfaces,
+    normalize_entity_key,
+    register_dump_variants,
+)
+from app.hardening.engine.metrics import build_audit_metrics_summary
 from app.hardening.engine.partition import filter_partition_resources
 from app.hardening.engine.pipeline import AuditEvaluationPipeline
 from app.hardening.exceptions import (
@@ -17,7 +25,6 @@ from app.hardening.exceptions import (
 from app.hardening.models import AuditReport, ExecutionType, HardeningRule
 from app.hardening.repository import HardeningRepository
 from app.hardening.schemas import AuditConnectionConfig
-from app.hardening.services.metrics import build_audit_metrics_summary
 from app.hardening.services.rule_resolver import HardeningRuleResolver
 from app.infrastructure.cache.redis import DeviceOperationLockedError, device_operation_lock
 from app.infrastructure.integrations.base import BaseConfigFetcher
@@ -68,23 +75,22 @@ class LiveAuditService:
         capabilities = connection_config.api_capabilities or {}
 
         for rule in applicable_rules:
-            entity = getattr(rule, "target_entity", None)
-            if not entity:
-                continue
-
-            clean_entity = entity.lstrip("/")
-            if clean_entity in targets:
-                continue
-
-            capability = capabilities.get(clean_entity, {})
-            entity_scope = capability.get("scope_context", "vdom")
-
-            if is_global_scope:
-                targets[clean_entity] = (
-                    "global" if connection_config.has_vdom_enabled else "root"
-                )
-            elif entity_scope not in ("chassis", "management"):
-                targets[clean_entity] = target_vdom_name
+            primary_entity = normalize_entity_key(extract_rule_target(rule))
+            for clean_entity in extract_rule_entities(rule):
+                if clean_entity in targets:
+                    continue
+                capability = capabilities.get(clean_entity, {})
+                entity_scope = capability.get("scope_context", "vdom")
+                if is_global_scope:
+                    targets[clean_entity] = (
+                        "global" if connection_config.has_vdom_enabled else "root"
+                    )
+                elif entity_scope not in ("chassis", "management"):
+                    targets[clean_entity] = target_vdom_name
+                elif normalize_entity_key(clean_entity) != primary_entity:
+                    targets[clean_entity] = (
+                        "global" if connection_config.has_vdom_enabled else "root"
+                    )
 
         if "network/wan_interface" in targets and "router/static" in capabilities:
             targets.setdefault("router/static", targets["network/wan_interface"])
@@ -111,6 +117,7 @@ class LiveAuditService:
                 serial_number=connection_config.serial_number,
                 has_vdom_enabled=connection_config.has_vdom_enabled,
                 api_capabilities=capabilities,
+                normalize=False,
             )
             parsed_config.update(payload)
         except IntegrationError as exc:
@@ -163,7 +170,8 @@ class LiveAuditService:
             logger.error("Missing routing payload for WAN detection in VDOM %s", target_vdom_name)
             raise AuditCollectionException(target_vdom_name)
 
-        if not self.network_normalizer.requires_sdwan(routing):
+        routing_view = self._network_view("router/static", routing, connection_config)
+        if not self.network_normalizer.requires_sdwan(routing_view):
             return
 
         if "system/sdwan" not in capabilities:
@@ -186,6 +194,15 @@ class LiveAuditService:
         if not isinstance(sdwan, dict) or "results" not in sdwan:
             logger.error("Missing SD-WAN payload in VDOM %s", target_vdom_name)
             raise AuditCollectionException(target_vdom_name)
+
+    def _network_view(
+        self, entity: str, payload: Any, connection_config: AuditConnectionConfig
+    ) -> Any:
+        if payload is None:
+            return None
+        return self.syntax_provider.normalize_payload(
+            entity, deepcopy(payload), connection_config.fortios_version
+        )
 
     async def _fetch_config(
         self,
@@ -226,14 +243,16 @@ class LiveAuditService:
 
         for rule in applicable:
             entity = (rule.target_entity or "").lstrip("/")
+            forbidden_dependencies = set(extract_rule_entities(rule)) & forbidden
             if entity == "network/wan_interface" and wan_unavailable:
                 na_findings.append(self.rule_resolver.not_applicable(rule, wan_unavailable))
-            elif entity in forbidden:
+            elif forbidden_dependencies:
+                forbidden_entity = sorted(forbidden_dependencies)[0]
                 na_findings.append(
                     self.rule_resolver.not_applicable(
                         rule,
                         f"HTTP 403 Forbidden: el token no posee permisos de lectura "
-                        f"para el recurso '{entity}' en el contexto '{target_vdom_name}'.",
+                        f"para el recurso '{forbidden_entity}' en el contexto '{target_vdom_name}'.",
                     )
                 )
             else:
@@ -290,17 +309,70 @@ class LiveAuditService:
             and not wan_payload.get("unavailable_reason")
             and (not raw_config_provided or "router/static" in scoped_config)
         ):
-            candidates = self.network_normalizer.select_wan_interfaces(
-                wan_payload.get("results", []),
-                scoped_config.get("router/static"),
-                scoped_config.get("system/sdwan"),
-                target_vdom=None if is_global_scope else target_vdom_name,
+            original_wan = parsed_config["network/wan_interface"]
+            normalized_wan = self._network_view(
+                "network/wan_interface", original_wan, connection_config
+            ) if not raw_config_provided else original_wan
+            normalized_interfaces = normalized_wan.get("results", [])
+            original_interfaces = original_wan.get("results", [])
+            if isinstance(normalized_interfaces, dict):
+                normalized_interfaces = [normalized_interfaces]
+            if isinstance(original_interfaces, dict):
+                original_interfaces = [original_interfaces]
+            sources: Dict[str, List[Tuple[Dict[str, Any], Dict[str, Any]]]] = {}
+            if isinstance(normalized_interfaces, list) and isinstance(original_interfaces, list):
+                for normalized, original in zip(normalized_interfaces, original_interfaces):
+                    if (
+                        isinstance(normalized, dict)
+                        and isinstance(original, dict)
+                        and isinstance(normalized.get("name"), str)
+                    ):
+                        sources.setdefault(normalized["name"], []).append((normalized, original))
+            candidates = filter_auditable_wan_interfaces(
+                self.network_normalizer.select_wan_interfaces(
+                    normalized_interfaces,
+                    self._network_view("router/static", scoped_config.get("router/static"), connection_config)
+                    if not raw_config_provided else scoped_config.get("router/static"),
+                    self._network_view("system/sdwan", scoped_config.get("system/sdwan"), connection_config)
+                    if not raw_config_provided else scoped_config.get("system/sdwan"),
+                    target_vdom=None if is_global_scope else target_vdom_name,
+                )
             )
+            detection_fields = {
+                "detection_method", "confidence", "distance", "priority", "is_preferred"
+            }
+            # La selección usa una vista normalizada; la evaluación necesita el registro original.
+            for index, candidate in enumerate(candidates):
+                matches = sources[candidate["name"]]
+                source_index = next(
+                    i for i, (normalized, _) in enumerate(matches)
+                    if all(
+                        candidate.get(field) == value
+                        for field, value in normalized.items()
+                        if field not in detection_fields
+                    )
+                )
+                _, source = matches.pop(source_index)
+                candidates[index] = {
+                    **source,
+                    **{
+                        name: candidate[name]
+                        for name in detection_fields
+                        if name in candidate
+                    },
+                }
             scoped_config["network/wan_interface"] = {**wan_payload, "results": candidates}
             if not candidates:
                 scoped_config["network/wan_interface"]["unavailable_reason"] = (
                     "Salida WAN indeterminada: no hay interfaces vinculadas a rutas por "
                     "defecto utilizables ni indicios WAN suficientes."
+                )
+        elif isinstance(wan_payload, dict) and isinstance(wan_payload.get("results"), list):
+            candidates = filter_auditable_wan_interfaces(wan_payload["results"])
+            scoped_config["network/wan_interface"] = {**wan_payload, "results": candidates}
+            if not candidates and not wan_payload.get("unavailable_reason"):
+                scoped_config["network/wan_interface"]["unavailable_reason"] = (
+                    "Salida WAN indeterminada: no hay interfaces WAN utilizables."
                 )
 
         expanded_cmdb_dump: Dict[str, Any] = {}
@@ -366,6 +438,7 @@ class LiveAuditService:
             parsed_config=expanded_dump,
             preliminary_findings=na_findings,
             fw_version=connection_config.fortios_version,
+            scope_name="global" if is_global_scope else target_vdom_name,
         )
 
         findings = [
@@ -543,9 +616,8 @@ class LiveAuditService:
                 scope_results.append((partition_id, partition_name, result))
                 all_findings.extend(findings)
 
-            scores = [result.score for _, _, result in scope_results if result.all_findings]
-            metrics = build_audit_metrics_summary(all_findings, scores)
-            consolidated_score = metrics["overall_score"] if scores else global_result.score
+            metrics = build_audit_metrics_summary(all_findings)
+            consolidated_score = metrics["overall_score"]
 
             report_data: Dict[str, Any] = dict(
                 device_id=device_id,

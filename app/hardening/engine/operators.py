@@ -1,266 +1,213 @@
-# app/hardening/engine/operators.py
-"""Catálogo cerrado de operadores de comparación y formateo para evaluación declarativa."""
+from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Set, Union
+from typing import Any, Callable, Dict, List, Tuple
 
-from app.hardening.engine._helpers import evaluate_version_constraint
+from app.hardening.engine._helpers import extract_path, parse_clean_version
 
 
-class OperatorRegistry:
-    """Catálogo cerrado de operadores de comparación para evaluación declarativa."""
+def get_nested_value(record: Dict[str, Any], field_path: str) -> Any:
+    """Obtiene valores directos o anidados mediante notación de punto (ej. 'http.outbreak-prevention')."""
+    return extract_path(record, field_path)[1]
 
-    DESCRIPTIONS: Dict[str, str] = {
-        "equals": "{field} = {expected}",
-        "not_equals": "{field} ≠ {expected}",
-        "in_list": "{field} en [{expected}]",
-        "not_in": "{field} ≠ {expected}",
-        "disjoint_tokens": "{field} sin [{expected}]",
-        "contains_token": "{field} incluye '{expected}'",
-        "not_contains": "{field} no contiene '{expected}'",
-        "subset_of": "{field} solo dentro de [{expected}]",
-        "gte": "{field} ≥ {expected}",
-        "lte": "{field} ≤ {expected}",
-        "version_satisfies": "{field} {expected}",
-        "not_regex_match": "{field} distinto del patrón {expected}",
-        "not_empty": "{field}: configurado (no vacío)",
-        "is_absent": "{field}: sin elementos configurados",
-        "contains_object": "{field} contiene objeto ({expected})",
-        "nested_property_not_in": "{field} sin elementos [{expected}]",
-    }
 
-    @staticmethod
-    def _to_token_list(value: Any) -> List[str]:
-        """Normaliza valores escalares (str/int) o listas a una lista de tokens limpios."""
-        if value is None:
+def _to_list(value: Any) -> List[Any]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return value
+    if isinstance(value, (set, tuple)):
+        return list(value)
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped:
             return []
-        if isinstance(value, str):
-            return [t.strip().strip('"') for t in value.split() if t.strip().strip('"')]
-        if isinstance(value, (list, tuple, set)):
-            tokens: List[str] = []
-            for x in value:
-                if x is not None:
-                    tokens.extend(OperatorRegistry._to_token_list(x))
-            return tokens
-        cleaned = str(value).strip().strip('"')
-        return [cleaned] if cleaned else []
+        if " " in stripped and not stripped.startswith(("0.0.0.0", "1", "2")):
+            return [token.strip() for token in stripped.split() if token.strip()]
+        return [stripped]
+    return [value]
 
-    @classmethod
-    def describe(cls, operator_name: str, field: str, expected: Any) -> str:
-        """Traduce cualquier operador y su valor esperado a una expresión legible."""
-        if operator_name == "in":
-            operator_name = "in_list"
 
-        if operator_name == "range_inclusive" and isinstance(expected, list) and len(expected) == 2:
-            return f"{field} entre {expected[0]} y {expected[1]}"
-
-        if operator_name == "not_both_contain" and isinstance(expected, dict):
-            spec = expected.get("expected", expected)
-            return (
-                f"{spec.get('field_a')} y {spec.get('field_b')} no usen "
-                f"simultáneamente '{spec.get('target_value')}'"
-            )
-
-        if isinstance(expected, list):
-            cleaned = [str(v) for v in expected if v not in (None, "")]
-            formatted_expected = ", ".join(cleaned) if cleaned else "vacío"
-        elif isinstance(expected, dict):
-            formatted_expected = ", ".join(f"{k}={v}" for k, v in expected.items())
-        elif expected is None:
-            formatted_expected = "vacío"
-        else:
-            formatted_expected = str(expected)
-
-        template = cls.DESCRIPTIONS.get(operator_name, "{field} ({operator}): {expected}")
-        return template.format(
-            field=field,
-            operator=operator_name,
-            expected=formatted_expected,
-        )
-
-    @staticmethod
-    def version_satisfies(actual: Any, constraint: str) -> bool:
-        """Valida si una versión actual cumple con una restricción SemVer o comparativa."""
-        return evaluate_version_constraint(
-            str(actual) if actual is not None else None, constraint
-        )
-
-    @staticmethod
-    def equals(actual: Any, expected: Any) -> bool:
-        if actual is None:
-            return expected is None
-        return str(actual).strip().lower() == str(expected).strip().lower()
-
-    @staticmethod
-    def not_equals(actual: Any, expected: Any) -> bool:
-        if actual is None:
-            return expected is not None
-        return not OperatorRegistry.equals(actual, expected)
-
-    @staticmethod
-    def lte(actual: Any, expected: Any) -> bool:
-        try:
-            return float(actual) <= float(expected)
-        except (TypeError, ValueError):
-            return False
-
-    @staticmethod
-    def gte(actual: Any, expected: Any) -> bool:
-        try:
-            return float(actual) >= float(expected)
-        except (TypeError, ValueError):
-            return False
-
-    @staticmethod
-    def range_inclusive(actual: Any, expected: List[Any]) -> bool:
-        if not isinstance(expected, list) or len(expected) != 2:
-            return False
-        try:
-            value = float(actual)
-            return float(expected[0]) <= value <= float(expected[1])
-        except (TypeError, ValueError):
-            return False
-
-    @staticmethod
-    def not_regex_match(actual: Any, expected: str) -> bool:
-        if actual is None:
-            return False
-        try:
-            return re.search(expected, str(actual)) is None
-        except re.error:
-            return False
-
-    @staticmethod
-    def in_list(actual: Any, expected_list: List[Any]) -> bool:
-        if actual is None or not isinstance(expected_list, list):
-            return False
-        normalized_list = [str(x).strip().lower() for x in expected_list if x is not None]
-        if isinstance(actual, (list, tuple, set)):
-            return any(str(item).strip().lower() in normalized_list for item in actual)
-        return str(actual).strip().lower() in normalized_list
-
-    @staticmethod
-    def not_in(actual: Any, forbidden_list: List[Any]) -> bool:
-        """Verifica que el valor actual no se encuentre en la lista de valores prohibidos."""
-        if not isinstance(forbidden_list, list):
-            return False
-        if actual is None or str(actual).strip() == "":
-            return False
-        normalized_list = {str(x).strip().lower() for x in forbidden_list if x is not None}
-        if isinstance(actual, (list, tuple, set)):
-            return all(str(item).strip().lower() not in normalized_list for item in actual)
-        return str(actual).strip().lower() not in normalized_list
-
-    @staticmethod
-    def disjoint_tokens(actual: Union[str, List[str], None], forbidden_tokens: List[str]) -> bool:
-        """Comprueba ausencia de tokens prohibidos; un valor ausente no contiene tokens."""
-        if not isinstance(forbidden_tokens, list):
-            return False
-        if actual is None:
+def _is_multi_item(value: Any) -> bool:
+    if isinstance(value, (list, set, tuple)):
+        return True
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped and " " in stripped and not stripped.startswith(("0.0.0.0", "1", "2")):
             return True
-        tokens = OperatorRegistry._to_token_list(actual)
-        actual_set: Set[str] = {t.lower() for t in tokens}
-        forbidden_set: Set[str] = {str(x).lower().strip() for x in forbidden_tokens if x is not None}
-        return actual_set.isdisjoint(forbidden_set)
+    return False
 
-    @staticmethod
-    def contains_token(actual: Union[str, List[str]], expected: str) -> bool:
-        if not actual:
-            return False
-        tokens = [t.lower() for t in OperatorRegistry._to_token_list(actual)]
-        return str(expected).lower().strip() in tokens
 
-    @staticmethod
-    def not_contains(actual: Any, expected: Any) -> bool:
-        if actual is None:
-            return False
-        if isinstance(actual, (list, tuple, set)):
-            return all(str(expected).lower() not in str(item).lower() for item in actual)
-        return str(expected).lower() not in str(actual or "").lower()
+def _lower_items(value: Any) -> List[str]:
+    return [str(x).strip().lower() for x in _to_list(value) if str(x).strip()]
 
-    @staticmethod
-    def not_empty(actual: Any, expected: Any = None) -> bool:
-        return actual not in (None, "", [], {}, ())
 
-    @staticmethod
-    def is_absent(actual: Any, expected: Any = None) -> bool:
-        return actual in (None, "", [], {}, ())
+def _normalize_scalar(val: Any) -> Any:
+    return val.strip() if isinstance(val, str) else val
 
-    @staticmethod
-    def not_both_contain(actual: Any, expected: Any) -> bool:
-        """
-        Verifica que dos campos dentro de un registro no contengan simultáneamente el token objetivo.
-        Soporta formato anidado (expected={field_a, field_b, target_value}) o directo.
-        """
-        if not isinstance(actual, dict) or not isinstance(expected, dict):
-            return False
 
-        spec = expected.get("expected", expected)
-        field_a = spec.get("field_a")
-        field_b = spec.get("field_b")
-        target = str(spec.get("target_value", "")).lower()
+def op_equals(observed: Any, expected: Any) -> Tuple[bool, str]:
+    obs = _normalize_scalar(observed)
+    exp = _normalize_scalar(expected)
+    passed = (
+        str(obs).lower() == str(exp).lower()
+        if (obs is not None and exp is not None)
+        else obs == exp
+    )
+    return passed, f"Esperado '{exp}', encontrado '{obs}'"
 
-        def contains_token(value: Any) -> bool:
-            if isinstance(value, list):
-                return any(contains_token(item) for item in value)
-            if isinstance(value, dict):
-                return any(contains_token(item) for item in value.values())
-            return target in str(value).lower().split()
 
-        val_a = actual.get(field_a, "")
-        val_b = actual.get(field_b, "")
-        return not (contains_token(val_a) and contains_token(val_b))
+def op_not_equals(observed: Any, expected: Any) -> Tuple[bool, str]:
+    eq, _ = op_equals(observed, expected)
+    return not eq, f"No debía ser '{expected}', encontrado '{observed}'"
 
-    @staticmethod
-    def contains_object(actual: Any, expected: Any) -> bool:
-        if isinstance(actual, dict) and "results" in actual:
-            actual = actual["results"]
 
-        if not isinstance(actual, list) or not isinstance(expected, dict):
-            return False
+def op_is_configured(observed: Any, expected: Any = True) -> Tuple[bool, str]:
+    if observed is None:
+        configured = False
+    elif isinstance(observed, str):
+        configured = bool(observed.strip()) and observed.strip().lower() not in {"none", "null", "unset"}
+    elif isinstance(observed, (list, dict, set, tuple)):
+        configured = len(observed) > 0
+    else:
+        configured = True
 
-        def _matches_expected_kv(item_val: Any, exp_val: Any) -> bool:
-            if item_val is None:
-                return False
-            if isinstance(item_val, (list, tuple, set, str)):
-                tokens = {t.lower() for t in OperatorRegistry._to_token_list(item_val)}
-                exp_tokens = {t.lower() for t in OperatorRegistry._to_token_list(exp_val)}
-                if exp_tokens and exp_tokens.issubset(tokens):
-                    return True
-            return str(item_val).strip().lower() == str(exp_val).strip().lower()
+    passed = configured if expected is not False else not configured
+    return passed, f"Valor configurado: {configured} (valor='{observed}')"
 
-        return any(
-            isinstance(item, dict)
-            and all(_matches_expected_kv(item.get(key), value) for key, value in expected.items())
-            for item in actual
-        )
 
-    @staticmethod
-    def nested_property_not_in(actual: Any, forbidden: List[Any]) -> bool:
-        if not isinstance(actual, list) or not isinstance(forbidden, list):
-            return False
-        forbidden_values = {str(value).lower().strip() for value in forbidden if value is not None}
-        return all(
-            not isinstance(item, dict) or str(item.get("name", "")).lower().strip() not in forbidden_values
-            for item in actual
-        )
+def op_in(observed: Any, expected: Any) -> Tuple[bool, str]:
+    allowed = _to_list(expected)
+    obs_list = _to_list(observed)
+    if not obs_list:
+        return False, f"Valor vacío; se esperaba uno de {allowed}"
+    allowed_lower = {str(x).lower() for x in allowed}
+    passed = all(str(item).lower() in allowed_lower for item in obs_list)
+    return passed, f"Encontrado '{observed}', permitidos {allowed}"
 
-    @staticmethod
-    def subset_of(actual: Union[str, List[Any]], allowed_list: List[Any]) -> bool:
-        if actual is None or not isinstance(allowed_list, list):
-            return False
-        tokens = OperatorRegistry._to_token_list(actual)
-        if not tokens:
-            return True
-        actual_set = {t.lower() for t in tokens}
-        allowed_set = {str(x).strip().lower() for x in allowed_list if x is not None}
-        return actual_set.issubset(allowed_set)
 
-    @classmethod
-    def evaluate(cls, operator_name: str, actual: Any, expected: Any) -> bool:
-        if operator_name == "in":
-            operator_name = "in_list"
-        handler = getattr(cls, operator_name, None)
-        if not handler or operator_name.startswith("_") or operator_name == "evaluate":
-            raise ValueError(f"Operador no soportado por el motor: '{operator_name}'")
-        return handler(actual, expected)
+def op_not_in(observed: Any, expected: Any) -> Tuple[bool, str]:
+    forbidden_lower = set(_lower_items(expected))
+    hits = [item for item in _to_list(observed) if str(item).lower() in forbidden_lower]
+    passed = len(hits) == 0
+    return (
+        passed,
+        f"Valores prohibidos detectados: {hits}" if not passed else f"Valor '{observed}' permitido",
+    )
+
+
+def op_contains(observed: Any, expected: Any) -> Tuple[bool, str]:
+    exp_low = str(expected).lower()
+    if _is_multi_item(observed):
+        passed = any(exp_low == item for item in _lower_items(observed))
+    else:
+        obs_str = "" if observed is None else str(observed).strip().lower()
+        passed = bool(obs_str) and (exp_low == obs_str or exp_low in obs_str)
+    return passed, f"Debe contener '{expected}', encontrado '{observed}'"
+
+
+def op_not_contains(observed: Any, expected: Any) -> Tuple[bool, str]:
+    has_it, _ = op_contains(observed, expected)
+    return not has_it, f"No debe contener '{expected}', encontrado '{observed}'"
+
+
+def op_contains_any(observed: Any, expected: Any) -> Tuple[bool, str]:
+    targets_low = set(_lower_items(expected))
+    if _is_multi_item(observed):
+        obs_raw = [
+            str(x.get("name", "") if isinstance(x, dict) else x).strip()
+            for x in _to_list(observed)
+        ]
+        matched = [item for item in obs_raw if item.lower() in targets_low]
+    else:
+        obs_str = "" if observed is None else str(observed).strip()
+        matched = [obs_str] if obs_str and obs_str.lower() in targets_low else []
+    return len(matched) > 0, f"Coincidencias encontradas: {matched} en '{observed}'"
+
+
+def op_not_contains_any(observed: Any, expected: Any) -> Tuple[bool, str]:
+    has_any, _ = op_contains_any(observed, expected)
+    return not has_any, f"Elementos prohibidos presentes en '{observed}'" if has_any else "Sin elementos prohibidos"
+
+
+def op_contains_all(observed: Any, expected: Any) -> Tuple[bool, str]:
+    targets = _to_list(expected)
+    obs_lower = set(_lower_items(observed))
+    missing = [t for t in targets if str(t).lower() not in obs_lower]
+    passed = len(missing) == 0
+    return (
+        passed,
+        f"Faltan elementos requeridos: {missing}" if not passed else f"Contiene todos los requeridos: {targets}",
+    )
+
+
+def op_not_starts_with_any(observed: Any, expected: Any) -> Tuple[bool, str]:
+    if observed is None:
+        return True, "Valor nulo"
+    prefixes = _lower_items(expected)
+    obs_low = str(observed).strip().lower()
+    matched = [p for p in prefixes if obs_low.startswith(p)]
+    passed = len(matched) == 0
+    return (
+        passed,
+        f"Inicia con prefijo prohibido {matched}: '{observed}'" if not passed else f"Prefijo válido: '{observed}'",
+    )
+
+
+def op_not_matches(observed: Any, expected: Any) -> Tuple[bool, str]:
+    if observed is None:
+        return False, "Valor no configurado"
+    passed = re.search(str(expected), str(observed)) is None
+    return passed, f"El valor no debe coincidir con '{expected}'"
+
+
+def op_in_range(observed: Any, expected: Any) -> Tuple[bool, str]:
+    if observed is None or not isinstance(expected, (list, tuple)) or len(expected) != 2:
+        return False, f"Valor '{observed}' fuera de rango {expected}"
+    try:
+        val = float(observed)
+        low, high = float(expected[0]), float(expected[1])
+        passed = low <= val <= high
+        return passed, f"Valor {observed} en rango [{low}, {high}]: {passed}"
+    except (ValueError, TypeError):
+        return False, f"Valor no numérico '{observed}' para rango {expected}"
+
+
+def op_gte(observed: Any, expected: Any) -> Tuple[bool, str]:
+    if observed is None:
+        return False, f"Valor nulo; se esperaba >= {expected}"
+    try:
+        passed = float(observed) >= float(expected)
+        return passed, f"Valor {observed} >= {expected}: {passed}"
+    except (ValueError, TypeError):
+        return False, f"Valor no numérico '{observed}' para >= {expected}"
+
+
+def op_version_gte(observed: Any, expected: Any) -> Tuple[bool, str]:
+    expected_version = parse_clean_version(str(expected))
+    if expected_version is None:
+        raise ValueError(f"versión esperada inválida: '{expected}'")
+    observed_version = parse_clean_version(str(observed))
+    if observed_version is None:
+        return False, f"Versión detectada inválida: '{observed}'"
+    passed = observed_version >= expected_version
+    return passed, f"Versión detectada '{observed}' >= '{expected}': {passed}"
+
+
+OPERATORS_REGISTRY: Dict[str, Callable[[Any, Any], Tuple[bool, str]]] = {
+    "equals": op_equals,
+    "not_equals": op_not_equals,
+    "is_configured": op_is_configured,
+    "in": op_in,
+    "not_in": op_not_in,
+    "contains": op_contains,
+    "not_contains": op_not_contains,
+    "contains_any": op_contains_any,
+    "not_contains_any": op_not_contains_any,
+    "contains_all": op_contains_all,
+    "not_starts_with_any": op_not_starts_with_any,
+    "not_matches": op_not_matches,
+    "in_range": op_in_range,
+    "gte": op_gte,
+    "version_gte": op_version_gte,
+}

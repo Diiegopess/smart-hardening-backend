@@ -96,12 +96,9 @@ app/
 │   │   ├── fortios_conf_parser.py
 │   │   └── topology.py
 │   ├── presentation/
-│   │   ├── catalogs/
-│   │   │   └── fortinet/
-│   │   │       └── es-CO.json
 │   │   ├── __init__.py
 │   │   ├── catalog.py
-│   │   └── presenters.py
+│   │   └── deterministic.py
 │   ├── services/
 │   │   ├── backup_audit_service.py
 │   │   ├── live_audit_service.py

@@ -12,11 +12,12 @@ from unittest.mock import AsyncMock
 import pytest
 
 from app.hardening.exceptions import ConfigParsingError
-from app.hardening.models import FindingStatus, RuleScope
+from app.hardening.models import FindingStatus
 from app.hardening.parsers import fortios_conf_parser
 from app.hardening.parsers.fortios_conf_parser import FortiOSConfParser
 from app.hardening.schemas import HardeningProfileImportRequest
 from app.hardening.service import HardeningService
+from app.hardening.services.profile_admin_service import ProfileAdminService
 from tests.support.factories.hardening_factory import HardeningFactory
 
 BENCHMARKS = Path(__file__).resolve().parents[3] / "app" / "hardening" / "benchmarks"
@@ -167,30 +168,32 @@ def test_quoted_numeric_names_and_mixed_references_stay_strings():
     assert _results(raw, "antivirus/profile")[0]["name"] == "123"
 
 
+def test_cli_values_preserve_escaped_quotes_and_quoted_numbers():
+    parser = FortiOSConfParser()
+    assert parser._tokenize_value(r'"hello \"world\"" "123" 123') == [
+        'hello "world"', "123", 123,
+    ]
+    with pytest.raises(ConfigParsingError) as error:
+        parser._tokenize_value('"secret not closed')
+    assert "secret" not in str(error.value)
+
+
 @pytest.mark.anyio
 async def test_collection_findings_are_identified_by_policyid():
-    path = BENCHMARKS / "cis" / "CIS_FortiGate_7.0.x_Benchmark_v1.2.0.json"
-    spec = next(
-        rule
-        for rule in HardeningProfileImportRequest.model_validate(
-            json.loads(path.read_text(encoding="utf-8"))
-        ).rules
-        if rule.rule_id == "CIS-FGT-3.1"
-    )
-    rule = HardeningFactory.build_rule(
-        code=spec.rule_id,
-        scope=RuleScope(spec.scope.value),
-        target_entity=spec.target_endpoint,
-        compatibility=spec.compatibility,
-        rule_spec=spec.condition,
-    )
+    path = BENCHMARKS / "cis" / "CIS_FortiGate_Benchmark.json"
+    profile = HardeningProfileImportRequest.model_validate_json(path.read_text(encoding="utf-8"))
+    spec = next(rule for rule in profile.rules if rule.id == "CIS-FGT-3.1")
+    rule = HardeningFactory.build_rule(**ProfileAdminService.build_rule_data(
+        spec, profile.standard or profile.code, profile.target_platform, profile.category.value,
+    ))
     repository = SimpleNamespace(get_all_active_rules=AsyncMock(return_value=[rule]))
     (finding,) = (await HardeningService(repository).evaluate_backup_file(file_content=POLICIES))[
         "findings"
     ]
 
-    assert finding["status"] == FindingStatus.PARTIAL
-    assert "[7]" in finding["current_value"] and "[3]" not in finding["current_value"]
+    assert finding["status"] == FindingStatus.FAILED
+    evidence = finding["details"]["evidence_summary"]
+    assert "edit 7" in evidence and "edit 3" not in evidence
 
 
 # --- Subbloques ------------------------------------------------------------------------------
@@ -243,10 +246,10 @@ def test_sub_blocks_stay_nested_under_their_parent_without_contamination():
 
 
 def test_dotted_rule_path_reads_the_sub_block_value():
-    from app.hardening.engine.declarative import DeclarativeRuleEngine
+    from app.hardening.engine.operators import get_nested_value
 
     profile = _results(ANTIVIRUS, "antivirus/profile")[0]
-    assert DeclarativeRuleEngine._field_value(profile, "http.outbreak-prevention") == "block"
+    assert get_nested_value(profile, "http.outbreak-prevention") == "block"
 
 
 def test_duplicate_field_or_sub_block_in_one_record_fails():

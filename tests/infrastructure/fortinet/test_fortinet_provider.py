@@ -11,6 +11,24 @@ def provider():
 
 
 @pytest.mark.unit
+def test_normalization_prefers_canonical_fields_and_uses_versioned_defaults(provider):
+    provider._entity_sections = {
+        "test/demo": {
+            "field_aliases": {"mode": ["old-mode"]},
+            "defaults": [{"version_constraint": ">=7.4", "values": {"enabled": "yes"}}],
+        }
+    }
+    assert provider.normalize_payload(
+        "api/v2/cmdb/test.demo",
+        {"results": {"mode": "new", "old-mode": "old"}},
+        "7.4.0",
+    ) == {"results": {"mode": "new", "enabled": "yes"}}
+    assert provider.normalize_payload(
+        "test/demo", {"results": {"mode": None, "old-mode": "old"}}, "7.2.0"
+    ) == {"results": {"mode": "old"}}
+
+
+@pytest.mark.unit
 def test_extract_major_minor_branch(provider: FortinetSyntaxProvider):
     # Formatos típicos que devuelve el prober o la API de FortiOS
     assert provider.extract_major_minor_branch("v7.2.4") == "7.2"

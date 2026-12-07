@@ -119,6 +119,7 @@ class FortinetConfigFetcher(BaseConfigFetcher):
         fortios_version: Optional[str],
         has_vdom_enabled: bool,
         api_capabilities: Optional[Dict[str, Any]],
+        normalize: bool,
     ) -> Tuple[str, Any]:
         resolved_ep, query_params = self._resolve_request_spec(
             raw_endpoint=raw_endpoint,
@@ -129,11 +130,13 @@ class FortinetConfigFetcher(BaseConfigFetcher):
         )
         try:
             raw_json = await client.get_raw_text(endpoint=resolved_ep, params=query_params)
-            res_data = self.provider.normalize_payload(
-                entity_key=raw_endpoint,
-                payload=json.loads(raw_json),
-                fw_version=fortios_version,
-            )
+            res_data = json.loads(raw_json)
+            if normalize:
+                res_data = self.provider.normalize_payload(
+                    entity_key=raw_endpoint,
+                    payload=res_data,
+                    fw_version=fortios_version,
+                )
             return raw_endpoint, res_data
         except IntegrationHTTPError as exc:
             self._raise_enriched_http_error(exc, resolved_ep, raw_endpoint, query_params)
@@ -151,6 +154,7 @@ class FortinetConfigFetcher(BaseConfigFetcher):
         serial_number: Optional[str] = None,
         has_vdom_enabled: bool = True,
         api_capabilities: Optional[Dict[str, Any]] = None,
+        normalize: bool = True,
     ) -> Dict[str, Any]:
         """Consulta endpoints REST en paralelo y normaliza aliases/defaults según FortiOS."""
         client = FortiOSRawHttpClient(
@@ -175,6 +179,7 @@ class FortinetConfigFetcher(BaseConfigFetcher):
                 fortios_version=fortios_version,
                 has_vdom_enabled=has_vdom_enabled,
                 api_capabilities=api_capabilities,
+                normalize=normalize,
             )
             for raw_endpoint, target_vdom in resolved_targets.items()
         ]

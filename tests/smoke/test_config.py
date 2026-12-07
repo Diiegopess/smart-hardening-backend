@@ -30,6 +30,44 @@ def test_settings_load_values_from_environment(monkeypatch):
 
 
 @pytest.mark.smoke
+@pytest.mark.parametrize(("value", "expected"), [("50.5", 50.5), ("100", 100.0)])
+def test_partial_threshold_loads_from_environment(monkeypatch, value, expected):
+    monkeypatch.setenv("PARTIAL_COMPLIANCE_THRESHOLD", value)
+    test_settings = Settings(
+        _env_file=None,
+        SECRET_KEY="test-only-secret",
+        DATABASE_URL="postgresql+asyncpg://test:test@localhost/test",
+        FIRST_SUPERUSER_PASSWORD="unique-test-password",
+    )
+    assert test_settings.PARTIAL_COMPLIANCE_THRESHOLD == expected
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize("value", ["0", "-1", "100.1", "nan", "invalid"])
+def test_partial_threshold_rejects_invalid_values(monkeypatch, value):
+    monkeypatch.setenv("PARTIAL_COMPLIANCE_THRESHOLD", value)
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            SECRET_KEY="test-only-secret",
+            DATABASE_URL="postgresql+asyncpg://test:test@localhost/test",
+            FIRST_SUPERUSER_PASSWORD="unique-test-password",
+        )
+
+
+@pytest.mark.smoke
+def test_partial_threshold_defaults_to_35(monkeypatch):
+    monkeypatch.delenv("PARTIAL_COMPLIANCE_THRESHOLD", raising=False)
+    test_settings = Settings(
+        _env_file=None,
+        SECRET_KEY="test-only-secret",
+        DATABASE_URL="postgresql+asyncpg://test:test@localhost/test",
+        FIRST_SUPERUSER_PASSWORD="unique-test-password",
+    )
+    assert test_settings.PARTIAL_COMPLIANCE_THRESHOLD == 35.0
+
+
+@pytest.mark.smoke
 @pytest.mark.parametrize(
     "missing_field",
     ["SECRET_KEY", "DATABASE_URL", "FIRST_SUPERUSER_PASSWORD"],

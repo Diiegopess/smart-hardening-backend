@@ -59,6 +59,152 @@ class FakeRedis:
         return 1
 
 
+@pytest.mark.unit
+@pytest.mark.anyio
+async def test_live_fetch_preserves_alias_precedence_and_default_provenance(monkeypatch):
+    import json
+
+    from app.hardening.engine.entity_records import FieldResolver
+    from app.hardening.engine.evaluator import HardeningEvaluator
+    from app.hardening.engine.pipeline import AuditEvaluationPipeline
+    from app.infrastructure.integrations.fortinet.client import FortiOSRawHttpClient
+    from app.infrastructure.integrations.fortinet.fetcher import FortinetConfigFetcher
+    from app.infrastructure.integrations.fortinet.normalizers.network_normalizer import FortinetNetworkNormalizer
+    from app.infrastructure.integrations.fortinet.provider import FortinetSyntaxProvider
+
+    sections = {
+        "test/demo": {
+            "entity_type": "single_record",
+            "field_aliases": {"mode": ["old-mode"]},
+            "defaults": [{"version_constraint": "*", "values": {"enabled": "yes"}}],
+        }
+    }
+    provider = FortinetSyntaxProvider()
+    provider._entity_sections = sections
+    monkeypatch.setattr(
+        FortiOSRawHttpClient, "get_raw_text",
+        AsyncMock(return_value=json.dumps({"results": {"mode": "new", "old-mode": "old"}})),
+    )
+    rule = SimpleNamespace(
+        id=uuid4(), code="TEST", name="Test", scope=RuleScope.GLOBAL,
+        default_severity=RuleSeverity.MEDIUM, target_entity="test/demo",
+        rule_spec={"checks": [
+            {"field": "mode", "operator": "equals", "value": "new"},
+            {"field": "enabled", "operator": "equals", "value": "yes"},
+        ]},
+    )
+    service = LiveAuditService(
+        repository=None,
+        rule_resolver=SimpleNamespace(filter_for_device=lambda **_: ([rule], [])),
+        pipeline=AuditEvaluationPipeline(
+            evaluator=HardeningEvaluator(field_resolver=FieldResolver(sections_profile=sections))
+        ),
+        fetcher=FortinetConfigFetcher(provider=provider),
+        syntax_provider=provider,
+        network_normalizer=FortinetNetworkNormalizer(),
+    )
+    config = AuditConnectionConfig(
+        host="example.test", port=443, token="test-token", fortios_version="7.4.0",
+        vdom="global", is_global=True,
+        api_capabilities={"test/demo": {"endpoint": "cmdb/test/demo", "scope_context": "chassis"}},
+    )
+    result, findings = await service._evaluate_scope(
+        rules=[rule], connection_config=config, is_global_scope=True,
+        target_vdom_name="global", raw_config=None, partition_id=None,
+    )
+    assert result.total_passed == 1
+    assert findings[0]["defaulted_fields"] == {"test/demo.enabled": "yes"}
+
+
+@pytest.mark.unit
+@pytest.mark.anyio
+async def test_live_evaluation_fetches_entities_needed_by_deterministic_rule():
+    from app.hardening.engine.pipeline import AuditEvaluationPipeline
+    from app.infrastructure.integrations.fortinet.normalizers.network_normalizer import FortinetNetworkNormalizer
+
+    rule = SimpleNamespace(
+        id=uuid4(), code="LOG", name="Logging", scope=RuleScope.GLOBAL,
+        default_severity=RuleSeverity.MEDIUM,
+        target_entity="log/fortianalyzer/setting",
+        rule_spec={
+            "quantifier": "any",
+            "entities": ["log/fortianalyzer/setting", "log/syslogd/setting"],
+            "checks": [{"field": "status", "operator": "equals", "value": "enable"}],
+        },
+    )
+    async def fetch_endpoints_data(**kwargs):
+        entity = next(iter(kwargs["endpoint_targets"]))
+        status = "enable" if entity == "log/syslogd/setting" else "disable"
+        return {entity: {"results": {"status": status}}}
+
+    fetcher = SimpleNamespace(fetch_endpoints_data=AsyncMock(side_effect=fetch_endpoints_data))
+    service = LiveAuditService(
+        repository=None,
+        rule_resolver=SimpleNamespace(filter_for_device=lambda **_: ([rule], [])),
+        pipeline=AuditEvaluationPipeline(),
+        fetcher=fetcher,
+        syntax_provider=None,
+        network_normalizer=FortinetNetworkNormalizer(),
+    )
+    config = AuditConnectionConfig(
+        host="example.test", port=443, token="test-token",
+        fortios_version="7.4.0", vdom="global", is_global=True,
+    )
+    result, findings = await service._evaluate_scope(
+        rules=[rule], connection_config=config, is_global_scope=True,
+        target_vdom_name="global", raw_config=None, partition_id=None,
+    )
+    assert fetcher.fetch_endpoints_data.await_count == 2
+    assert result.total_passed == 1
+    assert findings[0]["status"].value == "PASSED"
+
+
+@pytest.mark.unit
+@pytest.mark.anyio
+async def test_live_vdom_rule_fetches_chassis_precondition_in_global_scope():
+    from app.hardening.engine.pipeline import AuditEvaluationPipeline
+    from app.infrastructure.integrations.fortinet.normalizers.network_normalizer import FortinetNetworkNormalizer
+
+    rule = SimpleNamespace(
+        id=uuid4(), code="PRE", name="Precondition", scope=RuleScope.VDOM,
+        default_severity=RuleSeverity.MEDIUM, target_entity="system/zone",
+        rule_spec={
+            "quantifier": "all",
+            "precondition": {"__entity__": "system/ha", "mode": "a-p"},
+            "checks": [{"field": "intrazone", "operator": "equals", "value": "deny"}],
+        },
+    )
+    async def fetch_endpoints_data(**kwargs):
+        entity, target = next(iter(kwargs["endpoint_targets"].items()))
+        assert target == ("global" if entity == "system/ha" else "sales")
+        results = {"mode": "a-p"} if entity == "system/ha" else [
+            {"name": "zone", "intrazone": "deny"}
+        ]
+        return {entity: {"results": results}}
+
+    fetcher = SimpleNamespace(fetch_endpoints_data=AsyncMock(side_effect=fetch_endpoints_data))
+    service = LiveAuditService(
+        repository=None,
+        rule_resolver=SimpleNamespace(filter_for_device=lambda **_: ([rule], [])),
+        pipeline=AuditEvaluationPipeline(), fetcher=fetcher, syntax_provider=None,
+        network_normalizer=FortinetNetworkNormalizer(),
+    )
+    config = AuditConnectionConfig(
+        host="example.test", port=443, token="test-token", fortios_version="7.4.0",
+        vdom="sales", is_global=False, has_vdom_enabled=True,
+        api_capabilities={
+            "system/zone": {"scope_context": "vdom"},
+            "system/ha": {"scope_context": "chassis"},
+        },
+    )
+    result, _ = await service._evaluate_scope(
+        rules=[rule], connection_config=config, is_global_scope=False,
+        target_vdom_name="sales", raw_config=None, partition_id=None,
+    )
+    assert fetcher.fetch_endpoints_data.await_count == 2
+    assert result.total_passed == 1
+
+
 @pytest.mark.anyio
 async def test_live_audit_lock_acquires_and_exposes_operation():
     redis_client = FakeRedis()
@@ -331,12 +477,12 @@ async def test_full_audit_returns_all_vdom_reports_without_persisting(
     assert response.status_code == 200, response.text
     report = response.json()
     assert report["global_chassis_report"]["findings"] == []
-    assert report["overall_score"] == 50.0
+    assert report["overall_score"] == 0.0
     assert len(report["partition_reports"]) == 2
     for partition_report in report["partition_reports"]:
         assert partition_report["report_id"] == report["id"]
-        assert partition_report["total_partial"] == 1
-        assert partition_report["findings"][0]["status"] == "PARTIAL"
+        assert partition_report["total_failed"] == 1
+        assert partition_report["findings"][0]["status"] == "FAILED"
         assert partition_report["findings"][0]["scope"] == "VDOM"
         assert partition_report["findings"][0]["partition_id"] == partition_report["partition_id"]
         assert (

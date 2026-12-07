@@ -40,6 +40,7 @@ class DOCXReportExporter(BaseReportExporter):
         p_info.add_run(f"{report.executed_at.strftime('%Y-%m-%d %H:%M:%S')}\n")
         p_info.add_run(f"{labels['global_score']}: ").bold = True
         p_info.add_run(f"{getattr(report, 'score', 0.0):.1f}%")
+        doc.add_paragraph(section_metrics(report, self.catalog))
 
         for section in getattr(report, "sections", None) or [report]:
             section_name = getattr(section, "name", None)

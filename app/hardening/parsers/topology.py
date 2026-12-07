@@ -83,8 +83,10 @@ class TopologyInspector:
 
         return meta
 
-    def inspect_vdom_names(self, raw_text: str) -> List[str]:
-        meta = self.inspect_metadata(raw_text)
+    def inspect_vdom_names(
+        self, raw_text: str, metadata: Optional[BackupMetadata] = None
+    ) -> List[str]:
+        meta = metadata if metadata is not None else self.inspect_metadata(raw_text)
         if meta.vd_name and not meta.is_chassis_full:
             return [meta.vd_name]
 
@@ -133,11 +135,13 @@ class TopologyInspector:
 
         return vdoms if vdoms else ["root"]
 
-    def detect_evaluation_scopes(self, raw_text: str) -> List[Tuple[str, bool]]:
-        meta = self.inspect_metadata(raw_text)
+    def detect_evaluation_scopes(
+        self, raw_text: str, metadata: Optional[BackupMetadata] = None
+    ) -> List[Tuple[str, bool]]:
+        meta = metadata if metadata is not None else self.inspect_metadata(raw_text)
 
         if meta.is_chassis_full:
-            vdom_list = self.inspect_vdom_names(raw_text)
+            vdom_list = self.inspect_vdom_names(raw_text, metadata=meta)
             scopes: List[Tuple[str, bool]] = [("global", True)]
             for vdom in vdom_list:
                 if vdom.lower() != "global":

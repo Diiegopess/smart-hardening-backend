@@ -4,7 +4,10 @@ import pytest
 
 from app.hardening.engine.pipeline import AuditEvaluationPipeline
 from app.hardening.engine.partition import filter_partition_resources
+from app.hardening.exporters.base import finding_fields
 from app.hardening.models import RuleScope
+from app.hardening.schemas import FindingResponse
+from app.hardening.services.rule_resolver import HardeningRuleResolver
 from tests.support.factories.hardening_factory import HardeningFactory
 
 
@@ -78,3 +81,12 @@ def test_incompatible_vdom_rules_do_not_generate_global_findings():
     )
     assert applicable == []
     assert len(findings) == 1
+    offline = findings[0]
+    live = HardeningRuleResolver.not_applicable(rule, offline["reason"])
+    assert offline["details"]["finding_translation"] == offline["reason"]
+    assert offline["details"]["evidence_summary"] == "Firmware: 7.2.8"
+    assert live["details"]["finding_translation"] == offline["reason"]
+    assert "evidence_summary" not in live["details"]
+    assert "current_value" not in offline and "current_value" not in live
+    response = FindingResponse.model_validate(offline)
+    assert dict(finding_fields(response))["Evidencia técnica"] == "Firmware: 7.2.8"

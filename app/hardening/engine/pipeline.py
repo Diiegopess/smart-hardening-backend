@@ -9,6 +9,31 @@ from app.hardening.engine.evaluator import EvaluationSummary, HardeningEvaluator
 from app.hardening.models import FindingStatus, HardeningRule, rule_rationale_from_data
 
 
+def build_not_applicable_finding(
+    rule: HardeningRule, reason: str, evidence: Optional[str] = None
+) -> Dict[str, Any]:
+    details = {"finding_translation": reason}
+    if evidence:
+        details["evidence_summary"] = evidence
+    return {
+        "rule_id": rule.id,
+        "rule_code": rule.code,
+        "rule_name": rule.name,
+        "rule_description": getattr(rule, "description", None),
+        "rule_rationale": rule_rationale_from_data(
+            {"rule_spec": getattr(rule, "rule_spec", None)}
+        ),
+        "scope": getattr(rule, "scope", None),
+        "status": FindingStatus.NOT_APPLICABLE,
+        "reason": reason,
+        "details": details,
+        "compliance_score": 100.0,
+        "severity": rule.default_severity,
+        "expected_value": str(rule.compatibility),
+        "remediation_cmd": None,
+    }
+
+
 @dataclass
 class PipelineExecutionResult:
     """Resultado consolidado del pipeline con métricas totales y hallazgos unificados."""
@@ -53,25 +78,9 @@ class AuditEvaluationPipeline:
                 rule, fw_version, hw_profile
             )
             if incompatibility_reason is not None:
-                na_findings.append({
-                    "rule_id": rule.id,
-                    "rule_code": rule.code,
-                    "rule_name": rule.name,
-                    "rule_description": getattr(rule, "description", None),
-                    "rule_rationale": rule_rationale_from_data(
-                        {"rule_spec": getattr(rule, "rule_spec", None)}
-                    ),
-                    "is_collection": isinstance(getattr(rule, "rule_spec", None), dict)
-                    and rule.rule_spec.get("type") == "collection",
-                    "scope": getattr(rule, "scope", None),
-                    "status": FindingStatus.NOT_APPLICABLE,
-                    "reason": incompatibility_reason,
-                    "compliance_score": 100.0,
-                    "severity": rule.default_severity,
-                    "current_value": f"Firmware: {fw_version or 'N/A'}",
-                    "expected_value": str(rule.compatibility),
-                    "remediation_cmd": None,
-                })
+                na_findings.append(build_not_applicable_finding(
+                    rule, incompatibility_reason, f"Firmware: {fw_version or 'N/A'}"
+                ))
                 continue
 
             applicable.append(rule)
@@ -84,12 +93,14 @@ class AuditEvaluationPipeline:
         parsed_config: Dict[str, Any],
         preliminary_findings: Optional[List[Dict[str, Any]]] = None,
         fw_version: Optional[str] = None,
+        scope_name: str = "global",
     ) -> PipelineExecutionResult:
         """Ejecuta el evaluador declarativo y consolida los hallazgos."""
         summary: EvaluationSummary = self.evaluator.evaluate_rules(
             rules=applicable_rules,
             parsed_config=parsed_config,
             firmware_version=fw_version,
+            scope_name=scope_name,
         )
 
         base_na = preliminary_findings or []

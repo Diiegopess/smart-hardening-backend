@@ -87,7 +87,7 @@ class HardeningFactory:
             "status": FindingStatus.PASSED,
             "compliance_score": 1.0,
             "severity": RuleSeverity.MEDIUM,
-            "current_value": "enabled",
+            "details": {"finding_translation": "enabled"},
             "expected_value": "enabled",
             "remediation_cmd": None,
         }

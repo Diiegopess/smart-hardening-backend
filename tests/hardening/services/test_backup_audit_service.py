@@ -31,6 +31,7 @@ from app.hardening.models import (
     RuleSeverity,
 )
 from app.hardening.repository import HardeningRepository
+from app.hardening.schemas import BackupAuditResponse
 from app.hardening.service import HardeningService
 from app.infrastructure.brokers.factory import get_event_publisher
 from app.main import app
@@ -128,6 +129,61 @@ end
 
 @pytest.mark.unit
 @pytest.mark.anyio
+async def test_full_backup_evaluates_current_rules_per_vdom():
+    rule = HardeningFactory.build_rule(
+        scope=RuleScope.VDOM,
+        target_entity="firewall/policy",
+        rule_spec={
+            "quantifier": "all",
+            "checks": [{"field": "action", "operator": "equals", "value": "accept"}],
+        },
+    )
+    repository = SimpleNamespace(get_all_active_rules=AsyncMock(return_value=[rule]))
+
+    result = await HardeningService(repository).evaluate_backup_file(
+        file_content=MULTI_VDOM_BACKUP,
+    )
+
+    root, contable = result["vdom_reports"]
+    assert root["vdom_name"] == "root"
+    assert root["total_passed"] == 1
+    assert contable["vdom_name"] == "CONTABLE"
+    assert contable["total_failed"] == 1
+
+
+@pytest.mark.unit
+@pytest.mark.anyio
+async def test_backup_reports_seven_of_eight_zones_as_partial():
+    rule = HardeningFactory.build_rule(
+        scope=RuleScope.VDOM,
+        target_entity="system/zone",
+        rule_spec={
+            "checks": [{"field": "intrazone", "operator": "equals", "value": "deny"}],
+            "remediation": "set intrazone deny",
+        },
+    )
+    repository = SimpleNamespace(get_all_active_rules=AsyncMock(return_value=[rule]))
+    zones = "\n".join(
+        f'edit "zone{index}"\nset intrazone {"deny" if index < 7 else "allow"}\nnext'
+        for index in range(8)
+    )
+    backup = (
+        "#config-version=FGT60F-7.2.8-build1234:vdom=1\n"
+        f'config vdom\nedit "root"\nconfig system zone\n{zones}\nend\nnext\nend\n'
+    )
+    result = await HardeningService(repository).evaluate_backup_file(file_content=backup)
+    assert (result["total_partial"], result["total_failed"], result["score"]) == (1, 0, 87.5)
+    assert result["vdom_reports"][0]["total_partial"] == 1
+    finding = result["findings"][0]
+    assert finding["status"] is FindingStatus.PARTIAL
+    assert finding["remediation_cmd"] not in finding["details"]["finding_translation"]
+    response = BackupAuditResponse.model_validate(result).model_dump(mode="json")
+    assert response["total_partial"] == response["vdom_reports"][0]["total_partial"] == 1
+    assert response["findings"][0]["status"] == "PARTIAL"
+
+
+@pytest.mark.unit
+@pytest.mark.anyio
 async def test_full_backup_evaluates_each_vdom_using_its_interfaces():
     rule = HardeningFactory.build_rule(
         scope=RuleScope.VDOM,
@@ -153,7 +209,7 @@ async def test_full_backup_evaluates_each_vdom_using_its_interfaces():
     assert root["total_passed"] == 1
     assert contable["total_failed"] == 1
     assert result["total_rules_evaluated"] == 2
-    assert "root-port" not in contable["findings"][0]["current_value"]
+    assert "root-port" not in contable["findings"][0]["details"]["evidence_summary"]
     assert root["findings"][0]["partition_name"] == "root"
     assert contable["findings"][0]["partition_name"] == "CONTABLE"
     assert all(finding["scope"] == RuleScope.VDOM for finding in result["findings"])
@@ -492,7 +548,7 @@ async def test_device_backup_audit_is_volatile_and_persists_only_device_snapshot
     assert by_scope[("root", vdom_rule.id)].partition_id == partitions["root"]
     assert by_scope[("CONTABLE", vdom_rule.id)].status is FindingStatus.FAILED
     assert by_scope[("CONTABLE", vdom_rule.id)].partition_id == partitions["CONTABLE"]
-    assert report.total_passed + report.total_partial + report.total_failed + (
+    assert report.total_passed + report.total_failed + (
         report.total_not_applicable
     ) == len(report.findings)
     assert {p["partition_name"] for p in result["partition_reports"]} == {"root", "CONTABLE"}

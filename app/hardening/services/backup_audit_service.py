@@ -5,13 +5,14 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
+from app.hardening.engine.entity_catalog import EntityCatalog
+from app.hardening.engine.metrics import build_audit_metrics_summary
 from app.hardening.engine.pipeline import AuditEvaluationPipeline
 from app.hardening.exceptions import InvalidExecutionPayloadException
 from app.hardening.models import AuditReport, ExecutionType
 from app.hardening.parsers.fortios_conf_parser import FortiOSConfParser
 from app.hardening.parsers.topology import BackupMetadata
 from app.hardening.repository import HardeningRepository
-from app.hardening.services.metrics import build_audit_metrics_summary
 from app.hardening.services.rule_resolver import HardeningRuleResolver
 
 logger = logging.getLogger(__name__)
@@ -32,20 +33,20 @@ class BackupAuditService:
         self,
         rule_resolver: HardeningRuleResolver,
         pipeline: AuditEvaluationPipeline,
-        syntax_provider: Any = None,
         network_normalizer: Any = None,
         repository: Optional[HardeningRepository] = None,
+        entity_catalog: Optional[EntityCatalog] = None,
     ):
         self.rule_resolver = rule_resolver
         self.pipeline = pipeline
-        self.syntax_provider = syntax_provider
         self.network_normalizer = network_normalizer
         self.repository = repository
+        self.entity_catalog = entity_catalog
 
     def _build_parser(self) -> FortiOSConfParser:
         return FortiOSConfParser(
-            syntax_provider=self.syntax_provider,
             network_normalizer=self.network_normalizer,
+            catalog=self.entity_catalog,
         )
 
     async def evaluate(
@@ -156,6 +157,7 @@ class BackupAuditService:
             parsed_config=parse_result.cmdb_dump,
             preliminary_findings=na_findings,
             fw_version=fw_version,
+            scope_name=target_vdom,
         )
 
         rule_scopes = {rule.id: rule.scope for rule in rules}
@@ -196,7 +198,7 @@ class BackupAuditService:
         hw_profile: Any,
         metadata: BackupMetadata,
     ) -> Dict[str, Any]:
-        candidate_vdoms = parser.inspect_vdom_names(file_content)
+        candidate_vdoms = parser.inspect_vdom_names(file_content, metadata=metadata)
         target_cli_blocks = parser.collect_target_cli_blocks(rules)
         precomputed_tree = parser.parse_targeted_tree(
             file_content, target_blocks=target_cli_blocks
@@ -215,7 +217,6 @@ class BackupAuditService:
             precomputed_tree=precomputed_tree,
         )
 
-        scores = [global_summary["score"]]
         all_findings = list(global_summary["findings"])
         vdom_reports: List[Dict[str, Any]] = []
 
@@ -241,9 +242,9 @@ class BackupAuditService:
                 parsed_config=parse_vdom.cmdb_dump,
                 preliminary_findings=na_vdom,
                 fw_version=fw_version,
+                scope_name=vdom_name,
             )
 
-            scores.append(res_vdom.score)
             scoped_findings = [
                 {
                     **finding,
@@ -267,7 +268,7 @@ class BackupAuditService:
         if not vdom_reports:
             return global_summary
 
-        metrics = build_audit_metrics_summary(all_findings, scores)
+        metrics = build_audit_metrics_summary(all_findings)
 
         return {
             "device_info": {
@@ -350,7 +351,7 @@ class BackupAuditService:
             ]
         )
         targets = self._match_file_partitions(
-            parser.inspect_vdom_names(file_content), registered_targets
+            parser.inspect_vdom_names(file_content, metadata=metadata), registered_targets
         )
         if not targets:
             raise InvalidExecutionPayloadException(
@@ -392,9 +393,8 @@ class BackupAuditService:
                 for finding in summary["findings"]
             )
 
-        scores = [summary["score"] for _, _, summary in scope_results if summary["findings"]]
-        metrics = build_audit_metrics_summary(all_findings, scores)
-        consolidated_score = metrics["overall_score"] if scores else global_summary["score"]
+        metrics = build_audit_metrics_summary(all_findings)
+        consolidated_score = metrics["overall_score"]
 
         report_data: Dict[str, Any] = dict(
             device_id=device_id,
@@ -480,7 +480,7 @@ class BackupAuditService:
         matched_name = next(
             (
                 vdom
-                for vdom in parser.inspect_vdom_names(file_content)
+                for vdom in parser.inspect_vdom_names(file_content, metadata=metadata)
                 if vdom.casefold() == partition_name.casefold()
             ),
             None,

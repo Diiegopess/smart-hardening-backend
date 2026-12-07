@@ -8,10 +8,10 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.hardening.models import AuditReport
-from app.hardening.presentation.catalog import HardeningPresentationCatalog
 from app.hardening.schemas import AuditReportExportRequest
 from .base import (
     BaseReportExporter,
+    HardeningPresentationCatalog,
     finding_fields,
     ordered_report_findings,
     section_metrics,
@@ -122,7 +122,7 @@ class PDFReportExporter(BaseReportExporter):
                 Paragraph(str(getattr(report, "total_not_applicable", 0)), cell_style),
             ],
         ]
-        summary_table = Table(summary_data, colWidths=[125, 100, 90, 100, 90])
+        summary_table = Table(summary_data, colWidths=[100, 100, 100, 100, 100])
         summary_table.setStyle(
             TableStyle(
                 [

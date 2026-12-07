@@ -10,7 +10,10 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Table
 from app.hardening.engine.pipeline import AuditEvaluationPipeline
 from app.hardening.engine.evaluator import HardeningEvaluator
 from app.hardening.services.rule_resolver import HardeningRuleResolver
-from app.hardening.exporters.base import finding_fields
+from app.hardening.exporters.base import (
+    DEFAULT_HARDENING_PRESENTATION_CATALOG,
+    finding_fields,
+)
 from app.hardening.exporters.docx_exporter import DOCXReportExporter
 from app.hardening.exporters.pdf_exporter import PDFReportExporter
 from app.hardening.models import (
@@ -22,10 +25,7 @@ from app.hardening.models import (
     RuleScope,
     RuleSeverity,
 )
-from app.hardening.presentation.catalog import (
-    DEFAULT_HARDENING_PRESENTATION_CATALOG,
-)
-from app.hardening.schemas import AuditReportExportRequest, FindingResponse
+from app.hardening.schemas import AuditReportExportRequest, FindingDetailsResponse, FindingResponse
 
 
 @pytest.fixture
@@ -40,7 +40,6 @@ def consolidated_report():
         "status": FindingStatus.PASSED,
         "severity": RuleSeverity.MEDIUM,
         "compliance_score": 100,
-        "current_value": "enabled",
         "expected_value": "enabled esperado",
         "reason": "Configuración verificada",
         "remediation_cmd": "config system global\n    set protection enable\nend",
@@ -60,6 +59,7 @@ def consolidated_report():
                 "name": "Chasis Maestro (Global)",
                 "score": 100,
                 "total_passed": 1,
+                "total_partial": 0,
                 "total_failed": 0,
                 "total_not_applicable": 0,
                 "findings": [finding],
@@ -68,12 +68,60 @@ def consolidated_report():
                 "name": "VDOM: production",
                 "score": 70,
                 "total_passed": 1,
+                "total_partial": 0,
                 "total_failed": 0,
                 "total_not_applicable": 0,
                 "findings": [finding],
             },
         ],
     )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("exporter", [DOCXReportExporter, PDFReportExporter])
+def test_export_uses_deterministic_templates_and_protected_evidence(
+    consolidated_report, pdf_elements, exporter
+):
+    report = consolidated_report.model_copy(deep=True)
+    report.sections = []
+    report.findings = report.findings[:1]
+    rule = HardeningRule(
+        id=uuid4(), code="SECRET-1", name="Control",
+        scope=RuleScope.GLOBAL, default_severity=RuleSeverity.HIGH,
+        target_entity="system/global",
+        rule_spec={
+            "checks": [{"field": "password", "operator": "equals", "value": "safe"}],
+            "output_template": {
+                "failed": {"finding": "Control fallido", "evidence": "{reason}"},
+            },
+        },
+    )
+    evaluated = HardeningEvaluator().evaluate_rules(
+        [rule], {"system/global": {"results": {"password": "private-secret"}}}
+    ).findings[0]
+    report.findings[0] = FindingResponse.model_validate(evaluated)
+    content = exporter().export(report)
+    if exporter is DOCXReportExporter:
+        text = "\n".join(p.text for p in Document(BytesIO(content)).paragraphs)
+    else:
+        assert content.startswith(b"%PDF")
+        text = "\n".join(
+            element.getPlainText() for element in pdf_elements
+            if isinstance(element, Paragraph)
+        )
+    assert "Control fallido" in text
+    assert "Valor protegido" in text
+    assert "private-secret" not in text
+
+
+@pytest.mark.unit
+def test_finding_snapshot_preserves_collection_metadata():
+    finding = AuditFinding(
+        rule_snapshot={"is_collection": True, "rule_spec": {"quantifier": "all"}},
+        status=FindingStatus.FAILED, severity=RuleSeverity.HIGH,
+        scope=RuleScope.VDOM, compliance_score=50,
+    )
+    assert FindingResponse.model_validate(finding).is_collection
 
 
 @pytest.mark.unit
@@ -122,7 +170,7 @@ def test_exporter_uses_injected_presentation_catalog(
     labels["report_title"] = "Informe ejecutivo"
     labels["status"] = "Resultado"
     statuses = dict(base.status_labels)
-    statuses["PASSED"] = "Aprobado"
+    statuses["passed"] = "Aprobado"
     catalog = replace(base, export_labels=labels, status_labels=statuses)
     report = consolidated_report.model_copy(deep=True)
     report.sections = []
@@ -145,15 +193,15 @@ def test_exporter_uses_injected_presentation_catalog(
 
 
 @pytest.mark.unit
-def test_pdf_summary_includes_partial_count(consolidated_report, pdf_elements):
-    report = consolidated_report.model_copy(update={"total_partial": 3})
+def test_pdf_summary_has_only_deterministic_states(consolidated_report, pdf_elements):
+    report = consolidated_report
 
     PDFReportExporter().export(report)
 
     summary_table = next(element for element in pdf_elements if isinstance(element, Table))
     summary_rows = [
         [
-            cell.getPlainText() if isinstance(cell, Paragraph) else str(cell)
+            (cell[0] if isinstance(cell, (list, tuple)) else cell).getPlainText()
             for cell in row
         ]
         for row in summary_table._cellvalues
@@ -165,7 +213,38 @@ def test_pdf_summary_includes_partial_count(consolidated_report, pdf_elements):
         "Fallidas",
         "No Aplica",
     ]
-    assert summary_rows[1][2] == "3"
+    assert len(summary_rows[1]) == 5
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("exporter", [DOCXReportExporter, PDFReportExporter])
+def test_export_displays_partial_status_and_totals(consolidated_report, pdf_elements, exporter):
+    report = consolidated_report.model_copy(deep=True)
+    partial = report.findings[0].model_copy(update={
+        "status": FindingStatus.PARTIAL, "compliance_score": 87.5,
+    })
+    report.total_partial = 1
+    report.sections[0].total_partial = 1
+    report.sections[0].findings = [partial]
+    content = exporter().export(report)
+    if exporter is DOCXReportExporter:
+        text = "\n".join(p.text for p in Document(BytesIO(content)).paragraphs)
+    else:
+        text = "\n".join(
+            element.getPlainText() for element in pdf_elements if isinstance(element, Paragraph)
+        )
+    assert "Parcial (87.5%)" in text
+    assert "Parciales: 1" in text
+
+
+@pytest.mark.unit
+def test_export_preserves_a_failed_score_just_below_threshold(consolidated_report):
+    score = 7000 * 100.0 / 20001
+    finding = consolidated_report.findings[0].model_copy(update={
+        "status": FindingStatus.FAILED, "compliance_score": score,
+    })
+    fields = dict(finding_fields(finding))
+    assert fields["Estado"] == f"No cumple ({score}%)"
 
 
 @pytest.mark.unit
@@ -489,7 +568,7 @@ def test_export_preserves_long_multiline_text_and_markup(
     report.sections = []
     report.findings = report.findings[:1]
     finding = report.findings[0]
-    finding.current_value = "EVIDENCIA_EXPORTADA"
+    finding.details = FindingDetailsResponse(finding_translation="EVIDENCIA_EXPORTADA")
     finding.expected_value = ("<valor> & esperado extenso\n" * 250) + "FIN_ESPERADO"
     finding.compliance_criterion = finding.expected_value
     finding.remediation_cmd = ("    set protection enable\n" * 250) + "FIN_REMEDIACION"
@@ -523,7 +602,6 @@ def test_export_preserves_long_multiline_text_and_markup(
     ("status", "label", "score"),
     [
         (FindingStatus.PASSED, "Cumple", 100),
-        (FindingStatus.PARTIAL, "Cumple parcialmente", 66.67),
         (FindingStatus.FAILED, "No cumple", 25),
         (FindingStatus.NOT_APPLICABLE, "No aplica", 0),
     ],
@@ -564,7 +642,7 @@ def test_export_persisted_report_reads_description_from_snapshot(exporter, pdf_e
         status=FindingStatus.FAILED,
         severity=RuleSeverity.HIGH,
         compliance_score=0,
-        current_value="disabled",
+        details={"evidence_summary": "disabled"},
         remediation_cmd="set protection enable",
     )
     report = AuditReport(
@@ -572,7 +650,6 @@ def test_export_persisted_report_reads_description_from_snapshot(exporter, pdf_e
         executed_at=datetime.now(timezone.utc),
         score=0,
         total_passed=0,
-        total_partial=0,
         total_failed=1,
         total_not_applicable=0,
         findings=[finding],
@@ -701,7 +778,6 @@ def test_collection_evidence_includes_observed_elements(consolidated_report, pdf
     finding = report.findings[0]
     finding.is_collection = True
     finding.status = status
-    finding.current_value = "DETALLE_ELEMENTO\n" * 1000
     finding.reason = "RAZON_DETALLADA"
     finding.details = {
         "evidence": [
@@ -747,11 +823,11 @@ def test_collection_evidence_includes_observed_elements(consolidated_report, pdf
 def test_historical_collection_metadata_survives_deleted_rule(spec_key):
     finding = AuditFinding(
         rule_snapshot={spec_key: {"type": "collection"}},
-        status=FindingStatus.PARTIAL,
+        status=FindingStatus.FAILED,
         severity=RuleSeverity.HIGH,
         scope=RuleScope.VDOM,
         compliance_score=50,
-        current_value="DETALLE_ELEMENTO",
+        details={"evidence_summary": "DETALLE_ELEMENTO"},
     )
     response = FindingResponse.model_validate(finding)
     assert finding.is_collection is True
@@ -802,6 +878,169 @@ def test_incompatible_collection_keeps_metadata(monkeypatch):
     response = FindingResponse.model_validate(findings[0])
     assert response.is_collection is True
     assert response.rule_rationale == "Motivo de incompatibilidad"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("exporter", [DOCXReportExporter, PDFReportExporter])
+def test_export_summarizes_large_structured_evidence_without_mutation(
+    consolidated_report, pdf_elements, exporter
+):
+    report = consolidated_report.model_copy(deep=True)
+    report.sections = []
+    report.findings = report.findings[:1]
+    finding = report.findings[0]
+    finding.details = FindingDetailsResponse.model_validate({
+        "finding_translation": "Resultado de la evaluación",
+        "evidence_summary": "CONFIGURACION_COMPLETA",
+        "evidence": [
+            {
+                "subject": f"policy-{index}",
+                "matched": True if index < 5 else False if index < 9 else None,
+                "observations": [
+                    {"field": "service", "observed": "VALOR_PRIVADO"},
+                    {"field": "action", "observed": "VALOR_PRIVADO"},
+                    *([{"field": "logtraffic"}] if index == 8 else []),
+                ] if index != 9 else [],
+            }
+            for index in range(10)
+        ],
+    })
+    original = report.model_dump()
+
+    content = exporter().export(report)
+    if exporter is DOCXReportExporter:
+        text = "\n".join(p.text for p in Document(BytesIO(content)).paragraphs)
+    else:
+        assert content.startswith(b"%PDF")
+        text = "\n".join(
+            element.getPlainText() for element in pdf_elements
+            if isinstance(element, Paragraph)
+        )
+
+    assert "Objetos evaluados: 10 | Cumplen: 5 | No cumplen: 4 | Sin resultado: 1" in text
+    assert "Campos evaluados: service, action, logtraffic" in text
+    assert "Objetos sin información de campos: 1" in text
+    assert "policy-" not in text
+    assert "CONFIGURACION_COMPLETA" not in text
+    assert "VALOR_PRIVADO" not in text
+    assert report.model_dump() == original
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("count", [0, 9])
+def test_export_preserves_original_evidence_below_summary_threshold(count, consolidated_report):
+    finding = consolidated_report.findings[0].model_copy(update={
+        "details": {
+            "evidence_summary": "CONFIGURACION_COMPLETA",
+            "evidence": [{"subject": str(i), "matched": False} for i in range(count)],
+        },
+    })
+    assert dict(finding_fields(finding))["Evidencia técnica"] == "CONFIGURACION_COMPLETA"
+
+
+@pytest.mark.unit
+def test_export_handles_large_persisted_evidence_without_identity_or_status(consolidated_report):
+    finding = consolidated_report.findings[0].model_copy(update={
+        "details": {
+            "evidence": [{"observations": [{"field": "status"}]} for _ in range(10)],
+        },
+    })
+    evidence = dict(finding_fields(finding))["Evidencia técnica"]
+    assert "Objetos evaluados: 10 | Cumplen: 0 | No cumplen: 0 | Sin resultado: 10" in evidence
+    assert "Campos evaluados: status" in evidence
+    assert evidence.count("status") == 1
+
+
+@pytest.mark.unit
+def test_export_preserves_historical_evidence_when_structured_data_is_missing(consolidated_report):
+    finding = consolidated_report.findings[0].model_copy(update={
+        "details": {"evidence_summary": "EVIDENCIA_HISTORICA"},
+    })
+    assert dict(finding_fields(finding))["Evidencia técnica"] == "EVIDENCIA_HISTORICA"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("quantifier", ["all", "any"])
+def test_export_summarizes_real_engine_collection(quantifier):
+    rule = {
+        "code": "POLICIES",
+        "name": "Políticas",
+        "scope": RuleScope.VDOM,
+        "target_entity": "firewall/policy",
+        "rule_spec": {
+            "quantifier": quantifier,
+            "checks": [
+                {"field": "action", "operator": "equals", "value": "accept"},
+                {"field": "service", "operator": "equals", "value": "HTTPS"},
+            ],
+        },
+    }
+    policies = [
+        {"name": f"policy-{i}", "action": "accept" if i < 6 else "deny", "service": "HTTPS"}
+        for i in range(10)
+    ]
+    evaluated = HardeningEvaluator().evaluate_rules(
+        [rule], {"firewall/policy": {"results": policies}}
+    ).findings[0]
+    finding = FindingResponse.model_validate(evaluated)
+    evidence = dict(finding_fields(finding))["Evidencia técnica"]
+
+    assert "Objetos evaluados: 10 | Cumplen: 6 | No cumplen: 4 | Sin resultado: 0" in evidence
+    assert "Campos evaluados: action, service" in evidence
+    assert "policy-" not in evidence
+    assert finding.details is not None
+    assert finding.details.evidence_summary != evidence
+
+
+@pytest.mark.unit
+def test_export_preserves_text_for_malformed_structured_evidence(consolidated_report, caplog):
+    finding = consolidated_report.findings[0].model_copy(update={
+        "details": {
+            "evidence_summary": "EVIDENCIA_ORIGINAL",
+            "evidence": [{"observations": None}] * 10,
+        },
+    })
+    assert dict(finding_fields(finding))["Evidencia técnica"] == "EVIDENCIA_ORIGINAL"
+    assert "evidencia estructurada malformada" in caplog.text
+
+
+@pytest.mark.unit
+def test_export_does_not_repeat_long_evidence_as_observed_result(consolidated_report):
+    finding = consolidated_report.findings[0].model_copy(update={
+        "reason": "EVIDENCIA_COMPLETA",
+        "details": {
+            "evidence_summary": "EVIDENCIA_COMPLETA",
+            "evidence": [
+                {"subject": "secret-subject", "subject_label": "password", "matched": True}
+                for _ in range(10)
+            ],
+        },
+    })
+    fields = dict(finding_fields(finding))
+    assert "Resultado observado" not in fields
+    assert "EVIDENCIA_COMPLETA" not in fields.values()
+    assert "secret-subject" not in fields["Evidencia técnica"]
+    assert "Campos evaluados: Sin campos disponibles" in fields["Evidencia técnica"]
+
+
+@pytest.mark.unit
+def test_pdf_keeps_large_collection_summary_compact(consolidated_report, pdf_elements):
+    report = consolidated_report.model_copy(deep=True)
+    report.sections = []
+    report.findings = report.findings[:1]
+    report.findings[0].details = FindingDetailsResponse.model_validate({
+        "evidence": [
+            {"subject": f"policy-{i}", "matched": False, "observations": [{"field": "service"}]}
+            for i in range(300)
+        ],
+    })
+    assert PDFReportExporter().export(report).startswith(b"%PDF")
+    text = "\n".join(
+        element.getPlainText() for element in pdf_elements if isinstance(element, Paragraph)
+    )
+    assert "Objetos evaluados: 300 | Cumplen: 0 | No cumplen: 300 | Sin resultado: 0" in text
+    assert "Campos evaluados: service" in text
+    assert "policy-" not in text
 
 
 @pytest.mark.unit

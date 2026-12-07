@@ -7,6 +7,28 @@ from app.infrastructure.integrations.fortinet.fetcher import FortinetConfigFetch
 from app.infrastructure.integrations.exceptions import IntegrationHTTPError
 
 
+@pytest.mark.unit
+@respx.mock
+async def test_fetcher_normalizes_by_default_and_can_return_raw_fields():
+    respx.get("https://192.0.2.1:443/api/v2/cmdb/test/demo").mock(
+        return_value=httpx.Response(200, json={"results": {"old-mode": "active"}})
+    )
+    fetcher = FortinetConfigFetcher()
+    fetcher.provider._entity_sections["test/demo"] = {
+        "field_aliases": {"mode": ["old-mode"]},
+        "defaults": [{"version_constraint": "*", "values": {"enabled": "yes"}}],
+    }
+    args = {
+        "host": "192.0.2.1", "port": 443, "api_token": "test-token",
+        "endpoint_targets": {"test/demo": None},
+        "api_capabilities": {"test/demo": {"endpoint": "cmdb/test/demo"}},
+    }
+    normalized = await fetcher.fetch_endpoints_data(**args)
+    raw = await fetcher.fetch_endpoints_data(**args, normalize=False)
+    assert normalized["test/demo"]["results"] == {"mode": "active", "enabled": "yes"}
+    assert raw["test/demo"]["results"] == {"old-mode": "active"}
+
+
 
 
 @pytest.mark.unit

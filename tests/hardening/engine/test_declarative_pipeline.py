@@ -1,540 +1,253 @@
+import json
+import logging
+from types import SimpleNamespace
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock
-from uuid import UUID, uuid4
 
-from app.hardening.engine.declarative import DeclarativeRuleEngine
+from app.hardening.engine.entity_catalog import EntityCatalog
+from app.hardening.engine.entity_records import EntityRecordExtractor, FieldResolver
+from app.hardening.engine.compatibility import RuleCompatibilityFilter
+from app.hardening.engine.resolver import RuleResolver
 from app.hardening.engine.evaluator import HardeningEvaluator
-from app.hardening.models import FindingStatus, HardeningRule, RuleScope, RuleSeverity
-from app.hardening.service import HardeningService
-
-
-@pytest.fixture
-def sample_wan_rule():
-    return HardeningRule(
-        id=UUID("00000000-0000-0000-0000-000000000013"),
-        profile_id=uuid4(),
-        code="CIS-1.3",
-        name="Disable Management Services on WAN",
-        description="Garantiza que la interfaz WAN no exponga servicios administrativos.",
-        category="Network Settings",
-        standard="CIS",
-        target_platform="fortigate",
-        default_severity=RuleSeverity.HIGH,
-        scope=RuleScope.VDOM,
-        is_enabled=True,
-        target_entity="network/wan_interface",
-        compatibility={"platforms": ["fortigate"]},
-        rule_spec={
-            "type": "single_record",
-            "target_path": "results",
-            "checks": [
-                {
-                    "field": "allowaccess",
-                    "operator": "disjoint_tokens",
-                    "forbidden": ["https", "http", "ping", "ssh", "snmp", "radius-acct"],
-                    "description": "La interfaz WAN no debe tener servicios administrativos expuestos",
-                }
-            ],
-            "remediation_cmd": "config system interface...",
-        },
-    )
-
-
-@pytest.mark.unit
-def test_declarative_engine_evaluates_normalized_wan_pass(sample_wan_rule):
-    engine = DeclarativeRuleEngine()
-    
-    # Simula el dump normalizado inyectado por el fetcher/normalizer
-    normalized_dump = {
-        "network/wan_interface": {
-            "results": {
-                "name": "port1",
-                "ip": "200.1.2.3/24",
-                "role": "undefined",
-                "allowaccess": "fgfm auto-ipsec",
-            }
-        }
-    }
-
-    result = engine.evaluate_rule(
-        rule_meta={
-            "id": sample_wan_rule.code,
-            "target_entity": sample_wan_rule.target_entity,
-        },
-        rule_spec=sample_wan_rule.rule_spec,
-        raw_dump=normalized_dump,
-    )
-
-    assert result.status == FindingStatus.PASSED
-    assert result.compliance_score == 100.0
-
-
-@pytest.mark.unit
-def test_declarative_engine_evaluates_normalized_wan_fail(sample_wan_rule):
-    engine = DeclarativeRuleEngine()
-
-    # Simula WAN con HTTPS y PING expuestos
-    normalized_dump = {
-        "network/wan_interface": {
-            "results": {
-                "name": "wan1",
-                "ip": "190.10.20.1/24",
-                "role": "wan",
-                "allowaccess": "https ping fgfm",
-            }
-        }
-    }
-
-    result = engine.evaluate_rule(
-        rule_meta={
-            "id": sample_wan_rule.code,
-            "target_entity": sample_wan_rule.target_entity,
-        },
-        rule_spec=sample_wan_rule.rule_spec,
-        raw_dump=normalized_dump,
-    )
-
-    assert result.status == FindingStatus.FAILED
-    assert result.compliance_score == 0.0
-    assert "https" in result.current_value or "ping" in result.current_value
-
-
-NESTED_ANY_OF = {
-    "any_of": [
-        {"field": "type", "operator": "equals", "expected": "fortiguard"},
-        {"field": "ntpserver", "operator": "not_empty"},
-    ]
-}
+from app.hardening.schemas import HardeningRuleImportItem
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    ("record", "expected_status"),
+    ("record", "status"),
     [
-        ({"ntpsync": "enable", "type": "fortiguard"}, FindingStatus.PASSED),
-        ({"ntpsync": "enable", "type": "custom", "ntpserver": [{"server": "10.0.0.1"}]}, FindingStatus.PASSED),
-        ({"ntpsync": "enable", "type": "custom", "ntpserver": []}, FindingStatus.PARTIAL),
+        ({"ntpsync": "enable", "type": "fortiguard"}, "PASSED"),
+        ({"ntpsync": "enable", "type": "custom", "ntpserver": ["ntp.local"]}, "PASSED"),
+        ({"ntpsync": "enable", "type": "custom", "ntpserver": []}, "PARTIAL"),
     ],
 )
-def test_single_record_supports_any_of_group_inside_checks(record, expected_status):
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"id": "CIS-FGT-2.1.4", "target_entity": "system/ntp"},
-        rule_spec={
-            "type": "single_record",
-            "target_path": "results",
-            "checks": [
-                {"field": "ntpsync", "operator": "equals", "expected": "enable"},
-                NESTED_ANY_OF,
-            ],
-        },
-        raw_dump={"system/ntp": {"results": record}},
-    )
-
-    assert result.status == expected_status
-
-
-@pytest.mark.unit
-def test_repeated_field_evidence_keeps_each_readable_expectation():
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"id": "CIS-FGT-2.1.5", "target_entity": "system/global"},
-        rule_spec={
-            "type": "single_record",
-            "target_path": "results",
-            "checks": [
-                {
-                    "field": "hostname",
-                    "operator": "not_empty",
-                    "description": "El hostname debe estar configurado.",
-                },
-                {
-                    "field": "hostname",
-                    "operator": "not_regex_match",
-                    "expected": "^(FortiGate|FGT|FG-)",
-                    "description": "El hostname no debe comenzar con un modelo genérico.",
-                },
-            ],
-        },
-        raw_dump={"system/global": {"results": {"hostname": "FG-60F"}}},
-    )
-
-    observations = [
-        observation
-        for group in result.details["evidence"]
-        for observation in group["observations"]
-    ]
-
-    assert [observation["field"] for observation in observations] == [
-        "hostname",
-        "hostname",
-    ]
-    assert [observation["expected"] for observation in observations] == [
-        "Configurado (no vacío)",
-        "El hostname no debe comenzar con un modelo genérico.",
-    ]
-    assert [observation["observed"] for observation in observations] == [
-        "FG-60F",
-        "FG-60F",
-    ]
-
-
-@pytest.mark.unit
-def test_passing_collection_preserves_observed_evidence_without_secrets():
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"id": "test", "target_entity": "system/admin"},
-        rule_spec={
-            "type": "collection",
-            "target_path": "results",
-            "identifier_field": "name",
-            "checks": [
-                {"field": "accprofile", "operator": "not_empty"},
-                {"field": "password", "operator": "not_empty"},
-            ],
-        },
-        raw_dump={"system/admin": {"results": [
-            {"name": "admin-a", "accprofile": "super_admin", "password": "synthetic-secret"},
-            {"name": "admin-b", "accprofile": "readonly", "password": "synthetic-secret-2"},
-        ]}},
-    )
-
-    assert result.status == FindingStatus.PASSED
-    evidence = result.details["evidence"]
-    assert [group["subject"] for group in evidence] == ["admin-a", "admin-b"]
-    assert [group["observations"][0]["observed"] for group in evidence] == [
-        "super_admin", "readonly",
-    ]
-    assert all(group["matched"] for group in evidence)
-    assert all(group["observations"][1]["observed"] == "Valor protegido" for group in evidence)
-    assert "synthetic-secret" not in str(result.details)
-
-
-@pytest.mark.unit
-def test_passing_collection_does_not_expose_unidentified_structured_values():
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"id": "test", "target_entity": "test/items"},
-        rule_spec={
-            "type": "collection",
-            "target_path": "results",
-            "checks": [{"field": "settings", "operator": "not_empty"}],
-        },
-        raw_dump={"test/items": {"results": [
-            {"settings": {"password": "synthetic-secret"}},
-        ]}},
-    )
-
-    evidence = result.details["evidence"]
-    assert evidence[0]["subject"] is None
-    assert evidence[0]["observations"][0]["observed"] == "Valor protegido"
-    assert "synthetic-secret" not in str(result.details)
-
-
-@pytest.mark.unit
-def test_evaluator_presents_passing_collection_evidence():
-    summary = HardeningEvaluator().evaluate_rules(
-        rules=[{
-            "id": "RULE-ADMIN",
-            "code": "RULE-ADMIN",
-            "name": "Perfiles administrativos",
-            "scope": RuleScope.GLOBAL,
-            "default_severity": RuleSeverity.MEDIUM,
-            "target_entity": "system/admin",
-            "rule_spec": {
-                "type": "collection",
-                "target_path": "results",
-                "checks": [{"field": "accprofile", "operator": "not_empty"}],
-            },
-        }],
-        parsed_config={"system/admin": {"results": [
-            {"name": "admin-a", "accprofile": "readonly"},
-        ]}},
-    )
-
-    finding = summary.findings[0]
-    assert finding["status"] == FindingStatus.PASSED
-    observation = finding["details"]["evidence"][0]["observations"][0]
-    assert observation["observed_display"] == "readonly"
-    assert "readonly" in finding["technical_evidence"]
-
-
-@pytest.mark.unit
-def test_collection_supports_any_of_group_inside_checks():
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"id": "CIS-FGT-3.2", "target_entity": "system/ntp"},
-        rule_spec={"type": "collection", "target_path": "results", "checks": [NESTED_ANY_OF]},
-        raw_dump={"system/ntp": {"results": [
-            {"name": "a", "type": "fortiguard"},
-            {"name": "b", "type": "custom", "ntpserver": []},
-        ]}},
-    )
-
-    assert result.status == FindingStatus.PARTIAL
-    assert "[b]" in result.current_value
-    assert "any_of" not in result.current_value
-    evidence = result.details["evidence"]
-    assert len(evidence) == 1
-    assert evidence[0]["subject"] == "b"
-    assert [observation["field"] for observation in evidence[0]["observations"]] == [
-        "type",
-        "ntpserver",
-    ]
-    assert [observation["observed"] for observation in evidence[0]["observations"]] == [
-        "custom",
-        "[] (Vacío)",
-    ]
-    assert [observation["expected"] for observation in evidence[0]["observations"]] == [
-        "fortiguard",
-        "Configurado (no vacío)",
-    ]
-    assert all(not observation["matched"] for observation in evidence[0]["observations"])
-
-
-@pytest.mark.unit
-def test_failed_policy_any_of_captures_observed_fields_without_operator_names():
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"id": "CIS-FGT-3.3", "target_entity": "firewall/policy"},
-        rule_spec={
-            "type": "collection",
-            "target_path": "results",
-            "identifier_field": "policyid",
-            "filter": {
-                "all_of": [
-                    {"field": "action", "operator": "not_equals", "value": "accept"},
-                    {"field": "status", "operator": "equals", "value": "enable"},
-                ]
-            },
-            "checks": [
-                {
-                    "any_of": [
-                        {
-                            "all_of": [
-                                {
-                                    "field": "internet-service",
-                                    "operator": "equals",
-                                    "expected": "enable",
-                                },
-                                {
-                                    "field": "internet-service-name",
-                                    "operator": "contains_token",
-                                    "expected": "Tor-Exit.Node",
-                                },
-                            ]
-                        },
-                        {
-                            "all_of": [
-                                {
-                                    "field": "internet-service-src",
-                                    "operator": "equals",
-                                    "expected": "enable",
-                                },
-                                {
-                                    "field": "internet-service-src-name",
-                                    "operator": "contains_token",
-                                    "expected": "Tor-Exit.Node",
-                                },
-                            ]
-                        },
-                    ]
-                }
-            ],
-        },
-        raw_dump={
-            "firewall/policy": {
-                "results": [
-                    {
-                        "policyid": 990,
-                        "action": "deny",
-                        "status": "enable",
-                        "internet-service": "disable",
-                        "internet-service-name": "",
-                        "internet-service-src": "disable",
-                        "internet-service-src-name": "",
-                    }
-                ]
-            }
-        },
-    )
-
-    assert result.status == FindingStatus.FAILED
-    assert "any_of" not in result.current_value
-    evidence = result.details["evidence"]
-    assert evidence[0]["subject"] == "990"
-    assert [
-        (observation["field"], observation["observed"])
-        for observation in evidence[0]["observations"]
-    ] == [
-        ("internet-service", "disable"),
-        ("internet-service-src", "disable"),
-    ]
-    assert [
-        observation["expected"] for observation in evidence[0]["observations"]
-    ] == ["enable", "enable"]
-
-
-@pytest.mark.unit
-def test_single_record_evidence_includes_each_dns_field_and_expected_value():
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"id": "CIS-FGT-1.1", "target_entity": "system/dns"},
-        rule_spec={
-            "type": "single_record",
-            "target_path": "results",
-            "checks": [
-                {
-                    "field": "primary",
-                    "operator": "not_in",
-                    "forbidden": ["0.0.0.0"],
-                },
-                {
-                    "field": "secondary",
-                    "operator": "not_in",
-                    "forbidden": ["0.0.0.0"],
-                },
-            ],
-        },
-        raw_dump={
-            "system/dns": {
-                "results": {
-                    "primary": "172.16.5.214",
-                    "secondary": "172.16.5.100",
-                }
-            }
-        },
-    )
-
-    observations = [
-        observation
-        for group in result.details["evidence"]
-        for observation in group["observations"]
-    ]
-
-    assert [observation["field"] for observation in observations] == [
-        "primary",
-        "secondary",
-    ]
-    assert [observation["observed"] for observation in observations] == [
-        "172.16.5.214",
-        "172.16.5.100",
-    ]
-    assert [observation["expected"] for observation in observations] == [
-        "Ninguno de: 0.0.0.0",
-        "Ninguno de: 0.0.0.0",
-    ]
-
-
-@pytest.mark.unit
-def test_single_record_reports_fields_resolved_from_catalog_defaults():
-    result = DeclarativeRuleEngine().evaluate_rule(
-        rule_meta={"id": "RULE-DEFAULT", "target_entity": "alertemail/setting"},
-        rule_spec={
-            "type": "single_record",
-            "target_path": "results",
-            "checks": [
-                {"field": "severity", "operator": "equals", "expected": "information"}
-            ],
-        },
-        raw_dump={"alertemail/setting": {"results": {}}},
-    )
-
-    assert result.status == FindingStatus.PASSED
-    assert result.defaulted_fields == {"alertemail/setting.severity": "information"}
-    assert "severity (default): information" in result.current_value
-
-
-@pytest.mark.unit
-def test_default_provenance_includes_preconditions_and_collection_filters():
-    engine = DeclarativeRuleEngine()
-    precondition_result = engine.evaluate_rule(
-        rule_meta={"id": "RULE-PRECONDITION", "target_entity": "alertemail/setting"},
-        rule_spec={
-            "type": "single_record",
-            "target_path": "results",
-            "precondition": {
-                "field": "severity",
-                "operator": "equals",
-                "expected": "debug",
-            },
-            "checks": [],
-        },
-        raw_dump={"alertemail/setting": {"results": {}}},
-    )
-    collection_result = engine.evaluate_rule(
-        rule_meta={"id": "RULE-COLLECTION", "target_entity": "antivirus/profile"},
-        rule_spec={
-            "type": "collection",
-            "target_path": "results",
-            "filter": {
-                "field": "feature-set",
-                "operator": "equals",
-                "value": "flow",
-            },
-            "checks": [],
-        },
-        raw_dump={"antivirus/profile": {"results": [{"name": "default-profile"}]}},
-    )
-
-    assert precondition_result.status == FindingStatus.NOT_APPLICABLE
-    assert precondition_result.defaulted_fields == {
-        "alertemail/setting.severity": "information"
-    }
-    assert collection_result.status == FindingStatus.PASSED
-    assert collection_result.defaulted_fields == {
-        "antivirus/profile.feature-set": "flow"
-    }
-
-
-@pytest.mark.unit
-def test_hardening_evaluator_exposes_default_provenance_on_findings():
-    summary = HardeningEvaluator().evaluate_rules(
-        rules=[
-            {
-                "id": "RULE-DEFAULT",
-                "code": "RULE-DEFAULT",
-                "name": "Default-valued control",
-                "scope": RuleScope.GLOBAL,
-                "default_severity": RuleSeverity.MEDIUM,
-                "target_entity": "alertemail/setting",
-                "rule_spec": {
-                    "type": "single_record",
-                    "target_path": "results",
-                    "checks": [
-                        {
-                            "field": "severity",
-                            "operator": "equals",
-                            "expected": "information",
-                        }
-                    ],
-                },
-            }
+def test_nested_alternatives(record, status):
+    rule = {
+        "id": "NTP", "title": "NTP", "entity": "system/ntp", "quantifier": "all",
+        "checks": [
+            {"field": "ntpsync", "operator": "equals", "value": "enable"},
+            {"logic": "OR", "checks": [
+                {"field": "type", "operator": "equals", "value": "fortiguard"},
+                {"field": "ntpserver", "operator": "is_configured"},
+            ]},
         ],
-        parsed_config={"alertemail/setting": {"results": {}}},
-    )
+    }
+    result = HardeningEvaluator().evaluate_rules([rule], {"system/ntp": {"results": record}})
+    assert result.findings[0]["status"].value == status
 
-    assert summary.findings[0]["defaulted_fields"] == {
+
+@pytest.mark.unit
+def test_default_provenance_is_preserved():
+    rule = {
+        "id": "DEFAULT", "title": "Default", "entity": "alertemail/setting",
+        "quantifier": "all",
+        "checks": [{"field": "severity", "operator": "equals", "value": "information"}],
+    }
+    result = HardeningEvaluator().evaluate_rules(
+        [rule], {"alertemail/setting": {"results": {}}}
+    )
+    assert result.findings[0]["defaulted_fields"] == {
         "alertemail/setting.severity": "information"
     }
 
 
 @pytest.mark.unit
-def test_hardening_evaluator_summary_with_threshold(sample_wan_rule):
-    evaluator = HardeningEvaluator(partial_threshold=35.0)
-
-    raw_dump = {
-        "network/wan_interface": {
-            "results": {
-                "name": "port1",
-                "allowaccess": "fgfm auto-ipsec",
-            }
-        }
+def test_prepared_entities_keep_dependencies_defaults_and_missing_reason():
+    catalog = EntityCatalog({
+        "system/main": {
+            "entity_type": "single_record",
+            "field_aliases": {"mode": ["old-mode"]},
+            "defaults": [{"version_constraint": "*", "values": {"enabled": "yes"}}],
+        },
+        "system/dependency": {"entity_type": "single_record"},
+    })
+    extractor = EntityRecordExtractor(FieldResolver(catalog=catalog))
+    rule = {
+        "entity": "system/main",
+        "precondition": {"__entity__": "system/dependency", "status": "ready"},
+        "checks": [{"field": "mode"}, {"field": "enabled"}],
     }
+    data = {"system/main": {"results": {"old-mode": "active"}}}
+    prepared = extractor.prepare(rule, data, "7.4.0")
+    assert prepared.records == [{
+        "old-mode": "active", "mode": "active", "enabled": "yes",
+        "__entity__": "system/main",
+    }]
+    assert prepared.by_entity["system/dependency"] == []
+    assert prepared.defaulted_fields == {"system/main.enabled": "yes"}
+    assert prepared.unavailable_reason == "No se obtuvieron datos para: system/dependency."
 
-    summary = evaluator.evaluate_rules(
-        rules=[sample_wan_rule],
-        parsed_config=raw_dump,
-    )
 
-    assert summary.total_passed == 1
-    assert summary.total_failed == 0
-    assert summary.score == 100.0
-    assert len(summary.findings) == 1
-    assert summary.findings[0]["rule_id"] == sample_wan_rule.id
-    assert summary.findings[0]["rule_code"] == "CIS-1.3"
-    assert summary.findings[0]["rule_description"] == sample_wan_rule.description
-    assert summary.findings[0]["scope"] == RuleScope.VDOM
+@pytest.mark.unit
+@pytest.mark.parametrize("data", [
+    {},
+    {"entities": {"system/global": {"entity_type": "invalid"}}},
+    {"entities": {"system/global": {"depends_on_cli": 123}}},
+    {"entities": {"system/global": {"shared_global": "false"}}},
+    {"entities": {"system.global": {}, "system/global": {}}},
+])
+def test_invalid_catalog_is_rejected(tmp_path, data):
+    path = tmp_path / "catalog.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError):
+        EntityCatalog.load(path)
+
+
+@pytest.mark.unit
+def test_missing_catalog_is_not_silently_ignored(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        EntityCatalog.load(tmp_path / "missing.json")
+
+
+@pytest.mark.unit
+def test_stage_metrics_do_not_log_configuration_values(caplog):
+    secret = "synthetic-private-value"
+    rule = {
+        "id": "LOG", "title": "Log", "entity": "system/global",
+        "checks": [{"field": "hostname", "operator": "equals", "value": "expected"}],
+    }
+    with caplog.at_level(logging.DEBUG, logger="app.hardening.engine.evaluator"):
+        HardeningEvaluator().evaluate_rules(
+            [rule], {"system/global": {"results": {"hostname": secret}}}
+        )
+    assert "preparation_ms=" in caplog.text
+    assert "evaluation_ms=" in caplog.text
+    assert "presentation_ms=" in caplog.text
+    assert secret not in caplog.text
+
+
+@pytest.mark.unit
+def test_field_resolution_reflects_mutated_record():
+    resolver = FieldResolver(sections_profile={})
+    record = {"value": "first"}
+    assert resolver.resolve(record, "value").value == "first"
+    record["value"] = "second"
+    assert resolver.resolve(record, "value").value == "second"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("records", [[], [{"value": "yes"}]])
+@pytest.mark.parametrize("nested", [False, True])
+def test_invalid_logic_is_rejected_without_depending_on_records(records, nested):
+    check = {"field": "value", "value": "yes"}
+    rule = {"id": "INVALID", "entity": "test", "checks": [check], "logic": "INVALID"}
+    if nested:
+        rule["logic"] = "AND"
+        rule["checks"] = [{"logic": "INVALID", "checks": [check]}]
+    with pytest.raises(ValueError, match="Lógica no soportada"):
+        RuleResolver().evaluate_rule(rule, records, "root")
+    with pytest.raises(ValueError, match="Lógica no soportada"):
+        HardeningRuleImportItem.model_validate({**rule, "title": "Invalid"})
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(("firmware", "minimum", "maximum", "compatible"), [
+    ("7.4.0", "7.4", "7.4", True),
+    ("v7.4.0-build1234", None, "7.4", True),
+    ("7.3.9", "7.4", None, False),
+    ("7.4.1", None, "7.4", False),
+    ("invalid", "7.4", None, False),
+])
+def test_version_limits_match_compatibility_filter(firmware, minimum, maximum, compatible):
+    bounds = {"min_version": minimum, "max_version": maximum}
+    rule = {"id": "V", "entity": "test", "checks": [{"field": "value", "value": "yes"}], **bounds}
+    filtered = RuleCompatibilityFilter.get_incompatibility_reason(
+        SimpleNamespace(compatibility=bounds, id="V", code="V"), firmware
+    ) is None
+    result = RuleResolver().evaluate_rule(rule, [{"value": "yes"}], "root", fw_version=firmware)
+    assert filtered == compatible
+    assert (result.status != "NOT_APPLICABLE") == compatible
+
+
+@pytest.mark.unit
+def test_invalid_version_bound_is_rejected():
+    bounds = {"max_version": "not-a-version"}
+    rule = {"id": "V", "entity": "test", "checks": [{"field": "value"}], **bounds}
+    with pytest.raises(ValueError, match="max_version"):
+        RuleResolver().evaluate_rule(rule, [], "root")
+    with pytest.raises(ValueError, match="max_version"):
+        RuleCompatibilityFilter.get_incompatibility_reason(
+            SimpleNamespace(compatibility=bounds, id="V", code="V"), "7.4"
+        )
+    with pytest.raises(ValueError, match="max_version"):
+        HardeningRuleImportItem.model_validate({**rule, "title": "Invalid"})
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("bounds", [
+    {"min_version": "7.4", "max_version": "7.2"},
+    {"min_version": "invalid"},
+])
+def test_invalid_bounds_in_compatibility_are_rejected_on_import(bounds):
+    with pytest.raises(ValueError, match="min_version"):
+        HardeningRuleImportItem.model_validate({
+            "id": "V", "title": "Invalid", "entity": "test",
+            "checks": [{"field": "value"}], "compatibility": bounds,
+        })
+
+
+@pytest.mark.unit
+def test_invalid_quantifier_is_rejected_on_import():
+    with pytest.raises(ValueError, match="Cuantificador no soportado"):
+        HardeningRuleImportItem.model_validate({
+            "id": "V", "title": "Invalid", "entity": "test",
+            "checks": [{"field": "value"}], "quantifier": "invalid",
+        })
+
+
+@pytest.mark.unit
+def test_indexed_records_do_not_reuse_previous_field_values():
+    catalog = EntityCatalog({
+        "test/items": {"entity_type": "collection", "field_aliases": {"mode": ["old-mode"]}}
+    })
+    extractor = EntityRecordExtractor(FieldResolver(catalog=catalog))
+    rule = {"entity": "test/items", "checks": [{"field": "mode"}]}
+    for index in range(100):
+        prepared = extractor.prepare(
+            rule, {"test/items": {"results": {"id": {"old-mode": str(index)}}}}, "7.4"
+        )
+        assert prepared.records[0]["mode"] == str(index)
+
+
+@pytest.mark.unit
+def test_literal_expected_values_do_not_create_default_provenance():
+    catalog = EntityCatalog({
+        "test/item": {"entity_type": "single_record", "defaults": [
+            {"values": {"unrelated": "default"}},
+        ]},
+    })
+    extractor = EntityRecordExtractor(FieldResolver(catalog=catalog))
+    rule = {"entity": "test/item", "checks": [
+        {"field": "settings", "operator": "equals", "value": {"field": "unrelated"}},
+    ]}
+    prepared = extractor.prepare(rule, {"test/item": {"results": {}}}, "7.4")
+    assert prepared.defaulted_fields == {}
+
+
+@pytest.mark.unit
+def test_literal_dotted_field_wins_over_nested_value_and_firmware_default():
+    catalog = EntityCatalog({
+        "test/item": {"entity_type": "single_record", "defaults": [
+            {"values": {"http.status": "disabled"}},
+        ]},
+    })
+    evaluator = HardeningEvaluator(field_resolver=FieldResolver(catalog=catalog))
+    rule = {"id": "DOT", "entity": "test/item", "checks": [
+        {"field": "http.status", "operator": "equals", "value": "enabled"},
+    ]}
+    finding = evaluator.evaluate_rules([rule], {"test/item": {"results": {
+        "http.status": "enabled", "http": {"status": "disabled"},
+    }}}).findings[0]
+    assert finding["status"].value == "PASSED"
+    assert finding["defaulted_fields"] == {}
+
+
+@pytest.mark.unit
+def test_invalid_expected_version_is_rejected_before_records_and_at_import():
+    rule = {"id": "V", "title": "Version", "entity": "test", "checks": [
+        {"field": "version", "operator": "version_gte", "value": "invalid"},
+    ]}
+    with pytest.raises(ValueError, match="versión esperada"):
+        RuleResolver().evaluate_rule(rule, [], "root")
+    with pytest.raises(ValueError, match="versión esperada"):
+        HardeningRuleImportItem.model_validate(rule)

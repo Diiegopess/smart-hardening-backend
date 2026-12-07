@@ -5,9 +5,10 @@ from typing import Any, Dict, List, Optional, Sequence
 from uuid import UUID
 
 from app.hardening.engine.compatibility import RuleCompatibilityFilter
+from app.hardening.engine.pipeline import build_not_applicable_finding
 from app.hardening.exceptions import InvalidExecutionPayloadException
 from app.hardening.models import (
-    ExecutionType, FindingStatus, HardeningRule, rule_rationale_from_data,
+    ExecutionType, HardeningRule,
 )
 from app.hardening.repository import HardeningRepository
 from app.hardening.schemas import AuditConnectionConfig
@@ -22,25 +23,7 @@ class HardeningRuleResolver:
 
     @staticmethod
     def not_applicable(rule: HardeningRule, reason: str) -> Dict[str, Any]:
-        return {
-            "rule_id": rule.id,
-            "rule_code": rule.code,
-            "rule_name": rule.name,
-            "rule_description": getattr(rule, "description", None),
-            "rule_rationale": rule_rationale_from_data(
-                {"rule_spec": getattr(rule, "rule_spec", None)}
-            ),
-            "is_collection": isinstance(getattr(rule, "rule_spec", None), dict)
-            and rule.rule_spec.get("type") == "collection",
-            "scope": getattr(rule, "scope", None),
-            "status": FindingStatus.NOT_APPLICABLE,
-            "reason": reason,
-            "compliance_score": 100.0,
-            "severity": rule.default_severity,
-            "current_value": reason,
-            "expected_value": str(rule.compatibility),
-            "remediation_cmd": None,
-        }
+        return build_not_applicable_finding(rule, reason)
 
     def filter_for_device(
         self,

@@ -20,7 +20,7 @@ from app.hardening.schemas import (
     ProfileCategory,
 )
 
-_RULE_DETAIL_ONLY_FIELDS = {"id", "profile_id", "is_enabled"}
+_RULE_DETAIL_ONLY_FIELDS = {"database_id", "profile_id", "is_enabled"}
 
 
 class ProfileAdminService:
@@ -39,17 +39,13 @@ class ProfileAdminService:
         category: str,
     ) -> Dict[str, Any]:
         """Traduce un ítem JSON a los atributos persistibles de HardeningRule."""
-        spec: Dict[str, Any] = dict(item.condition)
-        if item.remediation is not None:
-            spec["remediation_cmd"] = item.remediation
-        if item.rationale is not None:
-            spec["rationale"] = item.rationale
-        if item.compliance_criterion is not None:
-            spec["compliance_criterion"] = item.compliance_criterion
-        if item.finding_explanation is not None:
-            spec["finding_explanation"] = item.finding_explanation
+        spec = item.model_dump(
+            exclude={"id", "title", "description", "severity", "scope", "entity",
+                     "category", "compatibility"},
+            exclude_none=True,
+        )
         return {
-            "code": item.rule_id,
+            "code": item.id,
             "name": item.title,
             "description": item.description,
             "category": item.category or category,
@@ -57,7 +53,7 @@ class ProfileAdminService:
             "target_platform": target_platform,
             "default_severity": item.severity,
             "scope": item.scope,
-            "target_entity": item.target_endpoint.lstrip("/"),
+            "target_entity": item.entity.lstrip("/"),
             "compatibility": item.compatibility or {"platforms": [target_platform]},
             "rule_spec": spec,
         }
@@ -85,7 +81,7 @@ class ProfileAdminService:
         synced: List[HardeningRule] = []
         for item in items:
             data = cls.build_rule_data(item, standard, target_platform, category)
-            rule = existing.get(item.rule_id)
+            rule = existing.get(item.id)
             if rule is None:
                 rule = cls.new_rule(data, is_enabled=enable_new_rules)
             else:
@@ -96,28 +92,19 @@ class ProfileAdminService:
 
     @staticmethod
     def _to_rule_detail(rule: HardeningRule) -> HardeningRuleDetailResponse:
-        spec = dict(rule.rule_spec or {})
-        remediation = spec.pop("remediation_cmd", None)
-        rationale = spec.pop("rationale", None)
-        compliance_criterion = spec.pop("compliance_criterion", None)
-        finding_explanation = spec.pop("finding_explanation", None)
         return HardeningRuleDetailResponse(
-            id=rule.id,
+            database_id=rule.id,
             profile_id=rule.profile_id,
-            rule_id=rule.code,
+            id=rule.code,
             title=rule.name,
             description=rule.description,
             severity=rule.default_severity,
             scope=rule.scope,
-            target_endpoint=rule.target_entity,
-            condition=spec or dict(rule.rule_spec or {}),
-            remediation=remediation,
-            rationale=rationale,
-            compliance_criterion=compliance_criterion,
-            finding_explanation=finding_explanation,
+            entity=rule.target_entity,
             category=rule.category,
             compatibility=rule.compatibility,
             is_enabled=rule.is_enabled,
+            **(rule.rule_spec or {}),
         )
 
     @classmethod
@@ -293,7 +280,7 @@ class ProfileAdminService:
         self, profile_id: UUID, item: HardeningRuleImportItem
     ) -> HardeningRuleDetailResponse:
         profile = await self.repository.get_profile_by_id(profile_id)
-        await self._assert_rule_code_available(profile.id, item.rule_id)
+        await self._assert_rule_code_available(profile.id, item.id)
         try:
             rule = self.new_rule(
                 self.build_rule_data(
@@ -317,7 +304,7 @@ class ProfileAdminService:
         self, rule_id: UUID, item: HardeningRuleImportItem
     ) -> HardeningRuleDetailResponse:
         rule = await self._get_rule(rule_id)
-        await self._assert_rule_code_available(rule.profile_id, item.rule_id, rule.id)
+        await self._assert_rule_code_available(rule.profile_id, item.id, rule.id)
         try:
             data = self.build_rule_data(
                 item, rule.standard, rule.target_platform, rule.category
