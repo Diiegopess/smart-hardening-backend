@@ -179,6 +179,41 @@
         }
       ]
     },
+    "firewall/address": {
+      "endpoint": "cmdb/firewall/address",
+      "cli_commands": ["config firewall address"],
+      "entity_type": "collection",
+      "id_alias": "name",
+      "field_aliases": {},
+      "defaults": [{"version_constraint": "*", "values": {"type": "ipmask"}}]
+    },
+    "firewall/addrgrp": {
+      "endpoint": "cmdb/firewall/addrgrp",
+      "cli_commands": ["config firewall addrgrp"],
+      "entity_type": "collection",
+      "id_alias": "name",
+      "field_aliases": {},
+      "defaults": []
+    },
+    "firewall/service/custom": {
+      "endpoint": "cmdb/firewall.service/custom",
+      "cli_commands": ["config firewall service custom"],
+      "entity_type": "collection",
+      "id_alias": "name",
+      "field_aliases": {},
+      "defaults": [{
+        "version_constraint": "*",
+        "values": {"protocol": "TCP/UDP/SCTP", "protocol-number": 0, "app-service-type": "disable"}
+      }]
+    },
+    "firewall/service/group": {
+      "endpoint": "cmdb/firewall.service/group",
+      "cli_commands": ["config firewall service group"],
+      "entity_type": "collection",
+      "id_alias": "name",
+      "field_aliases": {},
+      "defaults": []
+    },
     "firewall/policy": {
       "endpoint": "cmdb/firewall/policy",
       "cli_commands": ["config firewall policy"],

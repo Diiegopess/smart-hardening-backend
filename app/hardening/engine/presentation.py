@@ -31,6 +31,7 @@ def render_deterministic_result(
 
     evidence = []
     blocks = []
+    item_reasons = []
     first_reason = result.notes or (
         "Todos los elementos evaluados cumplen el criterio."
         if result.status == "PASSED" else "No cumple el criterio"
@@ -57,6 +58,14 @@ def render_deterministic_result(
             "matched": item.passed,
             "observations": observations,
         })
+        if not item.passed:
+            reasons = [
+                f"{check.field or check.operator}: {protect_evidence_value(check.field, check.reason)}"
+                for check in item.checks
+                if not check.passed and check.contributes_to_failure
+            ]
+            if reasons:
+                item_reasons.append(f"{item.item_id}: " + "; ".join(reasons))
         if item.passed or rule.get("aggregation") == "count":
             continue
         values_by_field = {
@@ -94,6 +103,7 @@ def render_deterministic_result(
         "compliance_score": result.compliance_score,
         "reason": first_reason,
         "failed_items_summary": "\n\n".join(blocks),
+        "failed_items_reasons": "\n".join(item_reasons),
     }
     templates = rule.get("output_template") or {}
     state = templates.get(bucket) or {}
@@ -113,7 +123,11 @@ def render_deterministic_result(
         passed, total = result.condition_counts
         finding = f"En '{{scope}}', el control cumple parcialmente: {passed}/{total} condiciones principales cumplen."
         summary = "{reason}\n\n{failed_items_summary}" if blocks else "{reason}"
-    elif result.status == "FAILED" and result.compliance_score > 0:
+    elif (
+        result.status == "FAILED"
+        and result.compliance_score > 0
+        and templates.get("use_for_nonzero_score") is not True
+    ):
         finding = "En '{scope}', el control no cumple ({compliance_score}%)."
         summary = "{reason}\n\n{failed_items_summary}" if blocks else "{reason}"
     return {

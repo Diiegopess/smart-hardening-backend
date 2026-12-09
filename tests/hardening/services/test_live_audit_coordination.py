@@ -13,6 +13,7 @@ from app.hardening.dependencies import (
     get_hardening_service,
     resolve_authorized_full_device_targets,
     resolve_authorized_partition_target,
+    resolve_authorized_system_profile_targets,
 )
 from app.hardening.exceptions import HardeningException, InvalidExecutionPayloadException
 from app.hardening.models import ExecutionType, FindingStatus, RuleScope
@@ -207,6 +208,94 @@ async def test_standalone_root_rule_without_capability_is_not_silently_omitted(a
     assert len(na) == 1
     assert "vpn/ssl/settings" in na[0]["reason"]
     assert fetcher.fetch_endpoints_data.await_count == 1
+
+
+@pytest.mark.parametrize("missing", [False, True])
+@respx.mock
+async def test_live_audit_handles_fortiguard_logging_dependency(audit_setup, missing):
+    service, repository, _, connection = audit_setup
+    rule = HardeningFactory.build_rule(
+        scope=RuleScope.GLOBAL,
+        target_entity="log/fortianalyzer/setting",
+        rule_spec={
+            "entities": ["log/fortianalyzer/setting", "log/fortiguard/setting"],
+            "quantifier": "any",
+            "checks": [{"field": "status", "operator": "equals", "value": "enable"}],
+        },
+    )
+    repository.get_all_active_rules.return_value = [rule]
+    capabilities = FortinetSyntaxProvider().get_api_capabilities("7.2.8")
+    if missing:
+        capabilities.pop("log/fortiguard/setting", None)
+    connection = connection.model_copy(update={
+        "has_vdom_enabled": False, "api_capabilities": capabilities,
+    })
+    service.live_service.fetcher = FortinetConfigFetcher()
+    analyzer = respx.get("https://192.0.2.1:443/api/v2/cmdb/log.fortianalyzer/setting").mock(
+        return_value=httpx.Response(200, json={"results": {"status": "disable"}})
+    )
+    fortiguard = respx.get("https://192.0.2.1:443/api/v2/cmdb/log.fortiguard/setting").mock(
+        return_value=httpx.Response(200, json={"results": {"status": "enable"}})
+    )
+    result = await service.execute_full_device_audit(
+        device_id=uuid4(), execution_type=ExecutionType.FULL_STANDARD,
+        connection_config=connection, partition_targets=[],
+    )
+    report = result["global_chassis_report"]
+    if missing:
+        assert report["total_not_applicable"] == 1
+        assert "log/fortiguard/setting" in report["findings"][0]["reason"]
+        assert not analyzer.called and not fortiguard.called
+    else:
+        assert report["total_passed"] == 1
+        assert analyzer.called and fortiguard.called
+
+
+@respx.mock
+async def test_system_snapshot_refresh_uses_fortiguard_logging_capability(audit_setup, monkeypatch):
+    service, repository, _, connection = audit_setup
+    profile = SimpleNamespace(id=uuid4(), name="CIS", standard="CIS")
+    rule = HardeningFactory.build_rule(
+        scope=RuleScope.GLOBAL,
+        target_entity="log/fortianalyzer/setting",
+        rule_spec={
+            "entities": ["log/fortianalyzer/setting", "log/fortiguard/setting"],
+            "quantifier": "any",
+            "checks": [{"field": "status", "operator": "equals", "value": "enable"}],
+        },
+    )
+    service.get_registration_profiles = AsyncMock(return_value=[profile])
+    service.live_service.rule_resolver.resolve = AsyncMock(return_value=[rule])
+    service.live_service.fetcher = FortinetConfigFetcher()
+    repository.commit = AsyncMock()
+    repository.rollback = AsyncMock()
+    connection = connection.model_copy(update={"has_vdom_enabled": False})
+    respx.get("https://192.0.2.1:443/api/v2/cmdb/log.fortianalyzer/setting").respond(
+        200, json={"results": {"status": "disable"}}
+    )
+    fortiguard = respx.get(
+        "https://192.0.2.1:443/api/v2/cmdb/log.fortiguard/setting"
+    ).respond(200, json={"results": {"status": "enable"}})
+    monkeypatch.setitem(
+        app.dependency_overrides, get_current_user,
+        lambda: AuthenticatedUser(id=uuid4(), email="auditor@example.com", is_superuser=True),
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_hardening_service, lambda: service)
+    monkeypatch.setitem(
+        app.dependency_overrides, resolve_authorized_system_profile_targets,
+        lambda: (connection, []),
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        response = await client.post(
+            f"/api/v1/hardening/devices/{uuid4()}/snapshots/system"
+        )
+    assert response.status_code == 201, response.text
+    assert response.json()[0]["score"] == 100
+    assert fortiguard.called
+    repository.commit.assert_awaited_once()
+    repository.rollback.assert_not_awaited()
 
 
 async def test_only_persisted_full_audit_saves_and_registration_defers_commit(audit_setup):

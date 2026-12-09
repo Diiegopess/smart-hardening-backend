@@ -154,6 +154,63 @@ def test_partial_collection_respects_previous_threshold(passed, expected_status)
 
 
 @pytest.mark.unit
+def test_relational_failure_reasons_exclude_satisfied_or_and_protect_nested_values():
+    rule = {
+        "id": "RELATIONAL-REASONS", "entity": "records",
+        "checks": [{
+            "field": "reference", "operator": "references_resolve",
+            "value": {
+                "target": {"__entity__": "targets", "key": "name"},
+                "check": {"logic": "AND", "checks": [
+                    {"logic": "OR", "checks": [
+                        {"field": "absent", "operator": "is_configured"},
+                        {"field": "present", "operator": "is_configured"},
+                    ]},
+                    {"field": "password", "operator": "equals", "value": "expected"},
+                ]},
+            },
+        }],
+        "output_template": {"failed": {"evidence": "{failed_items_reasons}"}},
+    }
+    finding = HardeningEvaluator().evaluate_rules(
+        [rule], {
+            "records": {"results": [{"name": "item", "reference": "target"}]},
+            "targets": {"results": [{
+                "name": "target", "present": "yes", "password": "synthetic-secret",
+            }]},
+        },
+    ).findings[0]
+    assert finding["status"].value == "FAILED"
+    assert "item" in finding["details"]["evidence_summary"]
+    assert "password: Valor protegido" in finding["details"]["evidence_summary"]
+    assert "absent" not in finding["details"]["evidence_summary"]
+    assert "synthetic-secret" not in str(finding["details"])
+
+
+@pytest.mark.unit
+def test_failure_reasons_exclude_failed_checks_in_successful_or_group():
+    rule = {
+        "id": "OR-REASONS", "entity": "records",
+        "checks": [
+            {"logic": "OR", "checks": [
+                {"field": "irrelevant", "operator": "equals", "value": "ok"},
+                {"field": "valid", "operator": "equals", "value": "ok"},
+            ]},
+            {"field": "cause", "operator": "equals", "value": "ok"},
+        ],
+        "output_template": {"failed": {"evidence": "{failed_items_reasons}"}},
+    }
+    finding = HardeningEvaluator().evaluate_rules(
+        [rule], {"records": {"results": [{
+            "name": "item", "irrelevant": "bad", "valid": "ok", "cause": "bad",
+        }]}},
+    ).findings[0]
+    evidence = finding["details"]["evidence_summary"]
+    assert "item" in evidence and "cause" in evidence
+    assert "irrelevant" not in evidence
+
+
+@pytest.mark.unit
 def test_score_just_below_threshold_remains_below_threshold_in_output():
     rule = {
         "id": "THRESHOLD-PRECISION", "entity": "system/zone",

@@ -79,6 +79,7 @@ class CheckResult:
     observed: Any
     passed: bool
     reason: str = ""
+    contributes_to_failure: bool = True
 
 @dataclass
 class ItemEvaluation:

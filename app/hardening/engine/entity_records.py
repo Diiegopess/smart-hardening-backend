@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.hardening.engine._helpers import (
     entity_field_semantics,
+    extract_rule_entities,
     normalize_entity_key,
     resolve_entity_field,
     walk_check_nodes,
@@ -130,9 +131,10 @@ class EntityRecordExtractor:
     ) -> PreparedEntities:
         entity = rule["entity"]
         names = list(rule.get("entities") or [entity])
+        for dependency in extract_rule_entities(rule):
+            if dependency not in names:
+                names.append(dependency)
         precondition = rule.get("precondition") or {}
-        if precondition.get("__entity__") and precondition["__entity__"] not in names:
-            names.append(precondition["__entity__"])
         defaults: Dict[str, Any] = {}
         used_fields = {
             node["field"]

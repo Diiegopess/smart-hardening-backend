@@ -51,6 +51,26 @@
       "scope_context": "vdom",
       "params": { "include_default": "1" }
     },
+    "firewall/address": {
+      "endpoint": "cmdb/firewall/address",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "firewall/addrgrp": {
+      "endpoint": "cmdb/firewall/addrgrp",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "firewall/service/custom": {
+      "endpoint": "cmdb/firewall.service/custom",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
+    "firewall/service/group": {
+      "endpoint": "cmdb/firewall.service/group",
+      "scope_context": "vdom",
+      "params": { "include_default": "1" }
+    },
     "firewall/policy": {
       "endpoint": "cmdb/firewall/policy",
       "scope_context": "vdom",
@@ -78,6 +98,11 @@
     },
     "log/fortianalyzer/setting": {
       "endpoint": "cmdb/log.fortianalyzer/setting",
+      "scope_context": "chassis",
+      "params": { "include_default": "1" }
+    },
+    "log/fortiguard/setting": {
+      "endpoint": "cmdb/log.fortiguard/setting",
       "scope_context": "chassis",
       "params": { "include_default": "1" }
     },

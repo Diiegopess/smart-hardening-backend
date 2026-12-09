@@ -31,6 +31,20 @@ def walk_check_nodes(checks: Any, *, include_collections: bool = False) -> Itera
             yield from walk_check_nodes(node["checks"], include_collections=include_collections)
         elif include_collections and node.get("operator") == "collection_any":
             yield from walk_check_nodes([node.get("value")], include_collections=True)
+        elif include_collections and node.get("operator") == "switch":
+            cases = node.get("value")
+            if isinstance(cases, list):
+                for case in cases:
+                    if isinstance(case, dict):
+                        yield from walk_check_nodes([case.get("when"), case.get("then")], include_collections=True)
+        elif include_collections and node.get("operator") in {
+            "unique_by", "referenced_by", "references_resolve", "references_subset"
+        }:
+            config = node.get("value")
+            if isinstance(config, dict):
+                yield from walk_check_nodes(
+                    [config.get("check"), config.get("prerequisite")], include_collections=True
+                )
 
 
 def read_rule_attr(rule: Any, attr: str, default: Any = None) -> Any:

@@ -15,6 +15,9 @@ from app.hardening.engine.operators import (
     _to_list,
     get_nested_value,
 )
+from app.hardening.engine.relationships import (
+    RELATIONAL_OPERATORS, RelationshipChecks, validate_relational_check,
+)
 
 
 def validate_logic(value: Any) -> None:
@@ -44,10 +47,29 @@ def validate_check_node(node: Any, rule_id: str) -> None:
     operator = node.get("operator", "equals")
     if operator == "collection_any":
         validate_check_node(node.get("value"), rule_id)
+    elif operator == "switch":
+        cases = node.get("value")
+        if not isinstance(cases, list) or not cases:
+            raise ValueError(f"El operador switch requiere casos en la regla '{rule_id}'.")
+        for case in cases:
+            if not isinstance(case, dict) or set(case) != {"when", "then"}:
+                raise ValueError(f"Caso switch inválido en la regla '{rule_id}'.")
+            validate_check_node(case["when"], rule_id)
+            validate_check_node(case["then"], rule_id)
+    elif operator in RELATIONAL_OPERATORS:
+        config = validate_relational_check(node)
+        for nested in (getattr(config, "check", None), getattr(config, "prerequisite", None)):
+            if nested is not None:
+                validate_check_node(nested, rule_id)
     elif operator not in OPERATORS_REGISTRY:
         raise ValueError(f"Operador no soportado en la regla '{rule_id}': '{operator}'")
     elif operator == "version_gte" and parse_clean_version(str(node.get("value"))) is None:
         raise ValueError(f"versión esperada inválida en la regla '{rule_id}': '{node.get('value')}'")
+    elif operator == "port_ranges_exclude":
+        ports = node.get("value")
+        if (not isinstance(ports, list) or not ports
+            or any(type(port) is not int or not 1 <= port <= 65535 for port in ports)):
+            raise ValueError(f"Puertos inválidos en la regla '{rule_id}'.")
 
 
 class RuleResolver:
@@ -169,6 +191,7 @@ class RuleResolver:
         singleton_score = None
         condition_counts = None
         primary_failed_check = None
+        relationships = RelationshipChecks(all_entities_by_scope or {}, entity)
 
         for idx, rec in enumerate(filtered_records):
             rec_entity = str(rec.get("__entity__", entity))
@@ -184,7 +207,7 @@ class RuleResolver:
                 entity_type=rec_type,
                 id_alias=rec_id_alias,
             )
-            evaluated_checks = [self._evaluate_node(rec, check) for check in checks]
+            evaluated_checks = [self._evaluate_node(rec, check, relationships) for check in checks]
             outcomes = [passed for passed, _ in evaluated_checks]
             check_results = [check for _, results in evaluated_checks for check in results]
             item_passed = all(outcomes) if logic == "AND" else any(outcomes)
@@ -305,7 +328,7 @@ class RuleResolver:
         return True
 
     def _evaluate_node(
-        self, record: Dict[str, Any], node: Dict[str, Any]
+        self, record: Dict[str, Any], node: Dict[str, Any], relationships: RelationshipChecks
     ) -> Tuple[bool, List[CheckResult]]:
         if "checks" in node:
             logic = str(node.get("logic", "AND")).upper()
@@ -314,13 +337,17 @@ class RuleResolver:
             outcomes: List[bool] = []
 
             for child in node["checks"]:
-                child_passed, child_checks = self._evaluate_node(record, child)
+                child_passed, child_checks = self._evaluate_node(record, child, relationships)
                 outcomes.append(child_passed)
                 sub_results.extend(child_checks)
 
             if not outcomes:
                 return True, sub_results
             passed = all(outcomes) if logic == "AND" else any(outcomes)
+            if passed:
+                for check in sub_results:
+                    if not check.passed:
+                        check.contributes_to_failure = False
             return passed, sub_results
 
         field_name = str(node.get("field", ""))
@@ -331,7 +358,7 @@ class RuleResolver:
         if operator_name == "collection_any":
             items = observed_val if isinstance(observed_val, list) else []
             any_matched = any(
-                isinstance(entry, dict) and self._evaluate_node(entry, expected_val or {})[0]
+                isinstance(entry, dict) and self._evaluate_node(entry, expected_val or {}, relationships)[0]
                 for entry in items
             )
             return any_matched, [
@@ -344,6 +371,26 @@ class RuleResolver:
                     reason="Al menos una entrada cumple la condición" if any_matched else "Ninguna entrada cumple la condición",
                 )
             ]
+
+        if operator_name == "switch":
+            for case in expected_val:
+                if self._evaluate_node(record, case["when"], relationships)[0]:
+                    return self._evaluate_node(record, case["then"], relationships)
+            return False, [CheckResult(
+                field=field_name, operator=operator_name, expected=expected_val,
+                observed=observed_val, passed=False,
+                reason="No hay un caso aplicable para el valor observado.",
+            )]
+
+        if operator_name in RELATIONAL_OPERATORS:
+            passed, reason = relationships.evaluate(
+                operator_name, record, node,
+                lambda item, check: self._evaluate_node(item, check, relationships),
+            )
+            return passed, [CheckResult(
+                field=field_name, operator=operator_name, expected=expected_val,
+                observed=reason, passed=passed, reason=reason,
+            )]
 
         op_fn = OPERATORS_REGISTRY.get(operator_name)
         if not op_fn:

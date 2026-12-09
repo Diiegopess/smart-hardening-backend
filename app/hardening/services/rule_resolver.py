@@ -4,6 +4,7 @@
 from typing import Any, Dict, List, Optional, Sequence
 from uuid import UUID
 
+from app.hardening.engine._helpers import extract_rule_entities
 from app.hardening.engine.compatibility import RuleCompatibilityFilter
 from app.hardening.engine.pipeline import build_not_applicable_finding
 from app.hardening.exceptions import InvalidExecutionPayloadException
@@ -46,15 +47,17 @@ class HardeningRuleResolver:
             reason = self.compatibility.get_incompatibility_reason(
                 rule, device.fortios_version, hardware
             )
-            if reason is None and rule.target_entity:
-                entity = rule.target_entity.lstrip("/")
-                capability = (device.api_capabilities or {}).get(entity)
-                if not isinstance(capability, dict) or not capability.get("endpoint"):
+            if reason is None:
+                for entity in extract_rule_entities(rule):
+                    capability = (device.api_capabilities or {}).get(entity)
+                    if isinstance(capability, dict) and capability.get("endpoint"):
+                        continue
                     reason = (
                         f"El recurso '{entity}' no está disponible en api_capabilities "
                         f"persistidas para el firmware {device.fortios_version or 'desconocido'}. "
                         "Sincronice el dispositivo para actualizar sus capacidades."
                     )
+                    break
             if reason is None:
                 applicable.append(rule)
             else:

@@ -194,6 +194,42 @@ def op_version_gte(observed: Any, expected: Any) -> Tuple[bool, str]:
     return passed, f"Versión detectada '{observed}' >= '{expected}': {passed}"
 
 
+def normalize_port_ranges(value: Any) -> Tuple[Tuple[int, int, int, int], ...]:
+    if isinstance(value, list):
+        value = " ".join(str(part) for part in value)
+    ranges = []
+    for token in str(value if value is not None else "").split():
+        destination, separator, source = token.partition(":")
+
+        def bounds(text: str) -> Tuple[int, int]:
+            start, dash, end = text.partition("-")
+            low, high = int(start), int(end) if dash else int(start)
+            if not 0 <= low <= high <= 65535:
+                raise ValueError(f"rango de puertos inválido: {text}")
+            return low, high
+
+        low, high = bounds(destination)
+        source_low, source_high = bounds(source) if separator else (0, 65535)
+        ranges.append((low, high, source_low, source_high))
+    merged: List[Tuple[int, int, int, int]] = []
+    for low, high, source_low, source_high in sorted(set(ranges), key=lambda r: (r[2], r[3], r[0], r[1])):
+        if merged and (source_low, source_high) == merged[-1][2:] and low <= merged[-1][1] + 1:
+            previous = merged[-1]
+            merged[-1] = (previous[0], max(previous[1], high), source_low, source_high)
+        else:
+            merged.append((low, high, source_low, source_high))
+    return tuple(merged)
+
+
+def op_port_ranges_exclude(observed: Any, expected: Any) -> Tuple[bool, str]:
+    try:
+        ranges = normalize_port_ranges(observed)
+    except ValueError as exc:
+        return False, f"Puertos no resolubles: {exc}"
+    hits = [port for port in expected if any(low <= port <= high for low, high, _, _ in ranges)]
+    return (False, f"Puertos prohibidos: {hits}") if hits else (True, "Sin puertos prohibidos")
+
+
 OPERATORS_REGISTRY: Dict[str, Callable[[Any, Any], Tuple[bool, str]]] = {
     "equals": op_equals,
     "not_equals": op_not_equals,
@@ -210,4 +246,5 @@ OPERATORS_REGISTRY: Dict[str, Callable[[Any, Any], Tuple[bool, str]]] = {
     "in_range": op_in_range,
     "gte": op_gte,
     "version_gte": op_version_gte,
+    "port_ranges_exclude": op_port_ranges_exclude,
 }
