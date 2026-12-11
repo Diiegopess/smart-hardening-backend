@@ -741,6 +741,28 @@ def test_finding_fields_keeps_a_specific_observed_summary():
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("exporter", [DOCXReportExporter, PDFReportExporter])
+def test_export_uses_rule_summary_separately_from_technical_evidence(
+    consolidated_report, exporter,
+):
+    finding = consolidated_report.findings[0]
+    finding.details = {
+        "summary": "Política de acceso remoto restringida.",
+        "finding_translation": "Resultado legado.",
+        "evidence_summary": "Acceso permitido solo desde la red administrativa.",
+    }
+
+    fields = dict(finding_fields(finding))
+
+    assert fields["Resumen del control"] == "Política de acceso remoto restringida."
+    assert "Resultado observado" not in fields
+    assert fields["Evidencia técnica"] == (
+        "Acceso permitido solo desde la red administrativa."
+    )
+    assert exporter().export(consolidated_report)
+
+
+@pytest.mark.unit
 def test_incompatible_rule_keeps_export_metadata(monkeypatch):
     pipeline = AuditEvaluationPipeline()
     rule = HardeningRule(

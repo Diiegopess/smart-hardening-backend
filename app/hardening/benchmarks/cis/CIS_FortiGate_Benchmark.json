@@ -53,20 +53,20 @@
       "requirement": "Los servidores DNS primario y secundario deben estar configurados con direcciones IP válidas y personalizadas (distintas de 0.0.0.0 y de los DNS por defecto de FortiGuard).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} configuraciones DNS válidas, 100%).",
-          "evidence": "Los servidores DNS primario y secundario están configurados con IPs válidas y distintas de los valores por defecto."
+          "evidence": "Los servidores DNS primario y secundario están configurados con IPs válidas y distintas de los valores por defecto.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} configuraciones DNS válidas, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} configuraciones DNS cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones DNS que no cumplen ({failed_count}) — {reason}:\n\n{failed_items_summary}"
+          "evidence": "Configuraciones DNS que no cumplen ({failed_count}) — {reason}:\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} configuraciones DNS cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} configuraciones DNS válidas, 0%).",
-          "evidence": "Configuraciones DNS con observaciones ({failed_count}) — {reason}:\n\n{failed_items_summary}"
+          "evidence": "Configuraciones DNS con observaciones ({failed_count}) — {reason}:\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} configuraciones DNS válidas, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin configuración DNS en alcance).",
-          "evidence": "No se encontraron registros de DNS para evaluar en este scope."
+          "evidence": "No se encontraron registros de DNS para evaluar en este scope.",
+          "summary": "En '{scope}', el control no aplica (sin configuración DNS en alcance)."
         }
       },
       "description": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP públicas o privadas válidas y distintas a 0.0.0.0.",
@@ -103,20 +103,20 @@
       "requirement": "El parámetro 'intrazone' de cada zona de red debe estar explícitamente en 'deny'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} zonas con 'intrazone deny', 100%).",
-          "evidence": "Todas las zonas configuradas en '{scope}' tienen 'intrazone deny'."
+          "evidence": "Todas las zonas configuradas en '{scope}' tienen 'intrazone deny'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} zonas con 'intrazone deny', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} zonas cumplen ({compliance_score}%).",
-          "evidence": "Zonas sin 'intrazone deny' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Zonas sin 'intrazone deny' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} zonas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} zonas con 'intrazone deny', 0%).",
-          "evidence": "Ninguna zona cumple el criterio:\n\n{failed_items_summary}"
+          "evidence": "Ninguna zona cumple el criterio:\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} zonas con 'intrazone deny', 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (no hay zonas configuradas).",
-          "evidence": "No se encontraron zonas de red para evaluar en este scope."
+          "evidence": "No se encontraron zonas de red para evaluar en este scope.",
+          "summary": "En '{scope}', el control no aplica (no hay zonas configuradas)."
         }
       },
       "description": "Verifica que el tráfico entre interfaces que pertenecen a una misma zona de red esté denegado de forma predeterminada.",
@@ -160,20 +160,20 @@
       "requirement": "Ninguna interfaz WAN de salida pública debe tener protocolos administrativos (https, http, ssh, snmp, radius-acct, telnet) en su directiva 'allowaccess'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} interfaces WAN sin servicios administrativos expuestos, 100%).",
-          "evidence": "Ninguna interfaz WAN en '{scope}' expone protocolos administrativos en 'allowaccess'."
+          "evidence": "Ninguna interfaz WAN en '{scope}' expone protocolos administrativos en 'allowaccess'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} interfaces WAN sin servicios administrativos expuestos, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} interfaces WAN cumplen ({compliance_score}%).",
-          "evidence": "Interfaces WAN con servicios administrativos habilitados ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Interfaces WAN con servicios administrativos habilitados ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} interfaces WAN cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} interfaces WAN conformes, 0%).",
-          "evidence": "Interfaces WAN con servicios administrativos habilitados ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Interfaces WAN con servicios administrativos habilitados ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} interfaces WAN conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin interfaces WAN en este VDOM).",
-          "evidence": "No se detectaron interfaces WAN en '{scope}' para evaluar."
+          "evidence": "No se detectaron interfaces WAN en '{scope}' para evaluar.",
+          "summary": "En '{scope}', el control no aplica (sin interfaces WAN en este VDOM)."
         }
       },
       "description": "Verifica que las interfaces con rol WAN o exposición externa no tengan servicios de administración (HTTP, HTTPS, SSH, TELNET, SNMP, RADIUS-ACCT) expuestos hacia Internet.",
@@ -209,20 +209,20 @@
       "requirement": "El banner previo al inicio de sesión ('pre-login-banner') debe estar configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('pre-login-banner' habilitado, 100%).",
-          "evidence": "El parámetro 'pre-login-banner' está configurado en 'enable'."
+          "evidence": "El parámetro 'pre-login-banner' está configurado en 'enable'.",
+          "summary": "En '{scope}', el control cumple ('pre-login-banner' habilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('pre-login-banner' no habilitado, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('pre-login-banner' no habilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la notificación legal previa a la autenticación (pre-login-banner) se encuentre habilitada.",
@@ -258,20 +258,20 @@
       "requirement": "El banner posterior al inicio de sesión ('post-login-banner') debe estar configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('post-login-banner' habilitado, 100%).",
-          "evidence": "El parámetro 'post-login-banner' está configurado en 'enable'."
+          "evidence": "El parámetro 'post-login-banner' está configurado en 'enable'.",
+          "summary": "En '{scope}', el control cumple ('post-login-banner' habilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('post-login-banner' no habilitado, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('post-login-banner' no habilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el banner posterior al inicio de sesión esté habilitado para notificar al usuario autenticado sobre el monitoreo y las responsabilidades operativas.",
@@ -306,20 +306,20 @@
       "requirement": "El parámetro 'timezone' debe estar configurado con un identificador de zona horaria válido y no vacío.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('timezone' configurado, 100%).",
-          "evidence": "La zona horaria del sistema está definida en 'system global'."
+          "evidence": "La zona horaria del sistema está definida en 'system global'.",
+          "summary": "En '{scope}', el control cumple ('timezone' configurado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('timezone' sin configurar, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('timezone' sin configurar, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la zona horaria del dispositivo esté definida conforme a la ubicación geográfica de la infraestructura.",
@@ -371,20 +371,20 @@
       "requirement": "La sincronización NTP ('ntpsync') debe estar en 'enable' usando 'type: fortiguard' o servidores configurados en 'ntpserver'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (sincronización NTP activa, 100%).",
-          "evidence": "'ntpsync' está habilitado con fuente NTP válida configurada."
+          "evidence": "'ntpsync' está habilitado con fuente NTP válida configurada.",
+          "summary": "En '{scope}', el control cumple (sincronización NTP activa, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} configuraciones NTP cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones NTP que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones NTP que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} configuraciones NTP cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (sincronización NTP no conforme, 0%).",
-          "evidence": "Configuraciones NTP con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones NTP con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (sincronización NTP no conforme, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración NTP aplicable en '{scope}'."
+          "evidence": "Sin configuración NTP aplicable en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la sincronización horaria mediante NTP esté habilitada utilizando FortiGuard o servidores NTP corporativos.",
@@ -428,20 +428,20 @@
       "requirement": "El 'hostname' debe estar configurado con un nombre corporativo y no usar el prefijo genérico de fábrica (FortiGate, FGT o FG-).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('hostname' corporativo configurado, 100%).",
-          "evidence": "El 'hostname' está configurado y no usa prefijos por defecto de fábrica."
+          "evidence": "El 'hostname' está configurado y no usa prefijos por defecto de fábrica.",
+          "summary": "En '{scope}', el control cumple ('hostname' corporativo configurado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('hostname' ausente o con prefijo genérico, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('hostname' ausente o con prefijo genérico, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el nombre de host del firewall haya sido modificado respecto a los valores predeterminados de fábrica.",
@@ -477,20 +477,20 @@
       "requirement": "La versión de firmware instalada debe corresponder a una rama con soporte activo y parches vigentes (>= 7.2.10, 7.4.x o 7.6.x).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (versión de firmware dentro del umbral requerido, 100%).",
-          "evidence": "La versión de firmware instalada cumple con el mínimo requerido (>= 7.2.10)."
+          "evidence": "La versión de firmware instalada cumple con el mínimo requerido (>= 7.2.10).",
+          "summary": "En '{scope}', el control cumple (versión de firmware dentro del umbral requerido, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Versiones fuera del umbral ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Versiones fuera del umbral ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (versión de firmware por debajo del umbral, 0%).",
-          "evidence": "Versión observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Versión observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (versión de firmware por debajo del umbral, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin información de versión disponible en '{scope}'."
+          "evidence": "Sin información de versión disponible en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el dispositivo ejecute una versión de firmware parcheada y en una rama oficialmente soportada (7.2.10+, 7.4.x o 7.6.x; las ramas 6.4 y 7.0 alcanzaron End of Support).",
@@ -532,20 +532,20 @@
       "requirement": "Tanto 'auto-install-config' como 'auto-install-image' deben estar en 'disable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (auto-instalación desde USB deshabilitada, 100%).",
-          "evidence": "'auto-install-config' y 'auto-install-image' están configurados en 'disable'."
+          "evidence": "'auto-install-config' y 'auto-install-image' están configurados en 'disable'.",
+          "summary": "En '{scope}', el control cumple (auto-instalación desde USB deshabilitada, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones USB con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones USB con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (auto-instalación desde USB habilitada, 0%).",
-          "evidence": "Configuraciones USB que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones USB que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (auto-instalación desde USB habilitada, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración de auto-instalación en '{scope}'."
+          "evidence": "Sin configuración de auto-instalación en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la carga automática de imágenes de firmware y respaldos a través de puertos USB esté deshabilitada.",
@@ -581,20 +581,20 @@
       "requirement": "El parámetro 'ssl-static-key-ciphers' debe estar configurado en 'disable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('ssl-static-key-ciphers' deshabilitado, 100%).",
-          "evidence": "El parámetro 'ssl-static-key-ciphers' está en 'disable'."
+          "evidence": "El parámetro 'ssl-static-key-ciphers' está en 'disable'.",
+          "summary": "En '{scope}', el control cumple ('ssl-static-key-ciphers' deshabilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('ssl-static-key-ciphers' no está deshabilitado, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('ssl-static-key-ciphers' no está deshabilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los cifradores con claves estáticas de TLS estén deshabilitados en todo el sistema.",
@@ -630,20 +630,20 @@
       "requirement": "El parámetro global 'strong-crypto' debe estar configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('strong-crypto' habilitado, 100%).",
-          "evidence": "El parámetro global 'strong-crypto' está en 'enable'."
+          "evidence": "El parámetro global 'strong-crypto' está en 'enable'.",
+          "summary": "En '{scope}', el control cumple ('strong-crypto' habilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('strong-crypto' no habilitado, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('strong-crypto' no habilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la directiva de cifrado robusto (strong-crypto) esté habilitada a nivel global.",
@@ -683,20 +683,20 @@
       "requirement": "La directiva 'admin-https-ssl-versions' solo debe permitir TLS 1.2 o TLS 1.3 y no incluir sslv3, tlsv1-0 ni tlsv1-1.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (versiones TLS seguras en GUI administrativa, 100%).",
-          "evidence": "'admin-https-ssl-versions' no habilita SSLv3, TLS 1.0 ni TLS 1.1."
+          "evidence": "'admin-https-ssl-versions' no habilita SSLv3, TLS 1.0 ni TLS 1.1.",
+          "summary": "En '{scope}', el control cumple (versiones TLS seguras en GUI administrativa, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (versiones TLS inseguras permitidas en GUI, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (versiones TLS inseguras permitidas en GUI, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la consola administrativa HTTPS escuche únicamente bajo versiones de TLS seguras (TLS 1.2 o TLS 1.3).",
@@ -789,20 +789,20 @@
       "requirement": "La política de contraseñas debe tener status='enable', aplicar a 'admin-password', minimum-length >= 8, al menos 1 minúscula, 1 mayúscula, 1 carácter especial y 1 número, expire-status='enable' con expire-day <= 90, y reuse-password='disable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (política de contraseñas conforme, 100%).",
-          "evidence": "La política de contraseñas cumple todos los parámetros de complejidad, expiración y reuso."
+          "evidence": "La política de contraseñas cumple todos los parámetros de complejidad, expiración y reuso.",
+          "summary": "En '{scope}', el control cumple (política de contraseñas conforme, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas de contraseña con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas de contraseña con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (política de contraseñas no conforme, 0%).",
-          "evidence": "Parámetros observados ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Parámetros observados ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (política de contraseñas no conforme, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración de política de contraseñas en '{scope}'."
+          "evidence": "Sin configuración de política de contraseñas en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la política de contraseñas exija longitud mínima de 8 caracteres, caracteres especiales, números, mayúsculas, minúsculas, expiración periódica y prohíba la reutilización.",
@@ -847,20 +847,20 @@
       "requirement": "El umbral 'admin-lockout-threshold' debe estar entre 1 y 3 intentos, y 'admin-lockout-duration' debe ser mayor o igual a 60 segundos.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (bloqueo de intentos administrativos configurado, 100%).",
-          "evidence": "'admin-lockout-threshold' y 'admin-lockout-duration' cumplen los rangos requeridos."
+          "evidence": "'admin-lockout-threshold' y 'admin-lockout-duration' cumplen los rangos requeridos.",
+          "summary": "En '{scope}', el control cumple (bloqueo de intentos administrativos configurado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (bloqueo de intentos administrativos no conforme, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (bloqueo de intentos administrativos no conforme, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el umbral de reintentos fallidos de autenticación administrativa sea de máximo 3 intentos y la duración del bloqueo sea de al menos 60 segundos.",
@@ -901,20 +901,20 @@
       "requirement": "Ninguna comunidad SNMPv1/v2c debe tener 'status' en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (comunidades SNMPv1/v2c deshabilitadas, 100%).",
-          "evidence": "Todas las comunidades SNMP evaluadas tienen 'status disable'."
+          "evidence": "Todas las comunidades SNMP evaluadas tienen 'status disable'.",
+          "summary": "En '{scope}', el control cumple (comunidades SNMPv1/v2c deshabilitadas, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} comunidades cumplen ({compliance_score}%).",
-          "evidence": "Comunidades SNMP habilitadas ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Comunidades SNMP habilitadas ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} comunidades cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (comunidades SNMP habilitadas, 0%).",
-          "evidence": "Comunidades SNMP con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Comunidades SNMP con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (comunidades SNMP habilitadas, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (SNMP no habilitado o sin comunidades configuradas).",
-          "evidence": "No se cumplen las precondiciones o no existen comunidades SNMP para evaluar."
+          "evidence": "No se cumplen las precondiciones o no existen comunidades SNMP para evaluar.",
+          "summary": "En '{scope}', el control no aplica (SNMP no habilitado o sin comunidades configuradas)."
         }
       },
       "description": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el firewall.",
@@ -959,20 +959,20 @@
       "requirement": "Cada usuario SNMPv3 debe tener 'notify-hosts' configurado con IPs de monitoreo específicas y distintas de 0.0.0.0 o 0.0.0.0/0.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} usuarios SNMPv3 con 'notify-hosts' válido, 100%).",
-          "evidence": "Todos los usuarios SNMPv3 tienen 'notify-hosts' específico configurado."
+          "evidence": "Todos los usuarios SNMPv3 tienen 'notify-hosts' específico configurado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} usuarios SNMPv3 con 'notify-hosts' válido, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} usuarios SNMPv3 cumplen ({compliance_score}%).",
-          "evidence": "Usuarios SNMPv3 con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Usuarios SNMPv3 con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} usuarios SNMPv3 cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} usuarios SNMPv3 conformes, 0%).",
-          "evidence": "Usuarios SNMPv3 con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Usuarios SNMPv3 con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} usuarios SNMPv3 conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin usuarios SNMPv3 configurados).",
-          "evidence": "No se encontraron usuarios SNMPv3 para evaluar en '{scope}'."
+          "evidence": "No se encontraron usuarios SNMPv3 para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin usuarios SNMPv3 configurados)."
         }
       },
       "description": "Verifica que los usuarios SNMPv3 tengan delimitadas las direcciones IP de los hosts de notificación y monitoreo autorizados.",
@@ -1014,20 +1014,20 @@
       "requirement": "Cada cuenta administrativa debe tener un valor configurado en 'password' o tener 'remote-auth' en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} cuentas administrativas con autenticación configurada, 100%).",
-          "evidence": "Todas las cuentas administrativas tienen contraseña configurada o autenticación remota habilitada."
+          "evidence": "Todas las cuentas administrativas tienen contraseña configurada o autenticación remota habilitada.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} cuentas administrativas con autenticación configurada, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cuentas administrativas cumplen ({compliance_score}%).",
-          "evidence": "Cuentas administrativas con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Cuentas administrativas con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cuentas administrativas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} cuentas administrativas conformes, 0%).",
-          "evidence": "Cuentas administrativas con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Cuentas administrativas con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} cuentas administrativas conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin cuentas administrativas configuradas).",
-          "evidence": "No se encontraron cuentas administrativas para evaluar en '{scope}'."
+          "evidence": "No se encontraron cuentas administrativas para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin cuentas administrativas configuradas)."
         }
       },
       "description": "Verifica que todas las cuentas administrativas cuenten con una contraseña local definida o utilicen autenticación remota mediante servidores externos.",
@@ -1089,20 +1089,20 @@
       "requirement": "Cada cuenta administrativa debe restringir el acceso mediante al menos un 'trusthost' específico y no permitir 0.0.0.0/0.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} cuentas administrativas con 'trusted hosts' válidos, 100%).",
-          "evidence": "Todas las cuentas administrativas tienen 'trusthost' específico configurado."
+          "evidence": "Todas las cuentas administrativas tienen 'trusthost' específico configurado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} cuentas administrativas con 'trusted hosts' válidos, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cuentas administrativas cumplen ({compliance_score}%).",
-          "evidence": "Cuentas administrativas sin 'trusted hosts' válidos ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Cuentas administrativas sin 'trusted hosts' válidos ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cuentas administrativas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} cuentas administrativas conformes, 0%).",
-          "evidence": "Cuentas administrativas sin 'trusted hosts' válidos ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Cuentas administrativas sin 'trusted hosts' válidos ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} cuentas administrativas conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin cuentas administrativas configuradas).",
-          "evidence": "No se encontraron cuentas administrativas para evaluar en '{scope}'."
+          "evidence": "No se encontraron cuentas administrativas para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin cuentas administrativas configuradas)."
         }
       },
       "description": "Verifica que cada cuenta administrativa restrinja su acceso a rangos IP o subredes de confianza (trusthost) y no permita conexiones globales (0.0.0.0/0).",
@@ -1138,20 +1138,20 @@
       "requirement": "Cada cuenta administrativa debe tener un perfil 'accprofile' explícito asignado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} cuentas administrativas con 'accprofile' asignado, 100%).",
-          "evidence": "Todas las cuentas administrativas tienen un perfil 'accprofile' configurado."
+          "evidence": "Todas las cuentas administrativas tienen un perfil 'accprofile' configurado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} cuentas administrativas con 'accprofile' asignado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cuentas administrativas cumplen ({compliance_score}%).",
-          "evidence": "Cuentas administrativas sin 'accprofile' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Cuentas administrativas sin 'accprofile' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cuentas administrativas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} cuentas administrativas conformes, 0%).",
-          "evidence": "Cuentas administrativas sin 'accprofile' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Cuentas administrativas sin 'accprofile' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} cuentas administrativas conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin cuentas administrativas configuradas).",
-          "evidence": "No se encontraron cuentas administrativas para evaluar en '{scope}'."
+          "evidence": "No se encontraron cuentas administrativas para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin cuentas administrativas configuradas)."
         }
       },
       "description": "Verifica que las cuentas administrativas tengan un perfil de acceso explícito asignado conforme al principio de mínimo privilegio.",
@@ -1190,20 +1190,20 @@
       "requirement": "El tiempo de inactividad administrativa ('admintimeout') debe estar entre 1 y 5 minutos.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('admintimeout' dentro de 1 a 5 minutos, 100%).",
-          "evidence": "'admintimeout' está configurado dentro del rango permitido."
+          "evidence": "'admintimeout' está configurado dentro del rango permitido.",
+          "summary": "En '{scope}', el control cumple ('admintimeout' dentro de 1 a 5 minutos, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos que no cumplen ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('admintimeout' fuera del rango de 1 a 5 minutos, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('admintimeout' fuera del rango de 1 a 5 minutos, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el tiempo de inactividad de las sesiones administrativas (admintimeout) sea de máximo 5 minutos.",
@@ -1243,20 +1243,20 @@
       "requirement": "Ninguna interfaz de red debe permitir los protocolos sin cifrar 'http' o 'telnet' en 'allowaccess'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} interfaces sin HTTP/Telnet en 'allowaccess', 100%).",
-          "evidence": "Ninguna interfaz en '{scope}' habilita 'http' o 'telnet' en 'allowaccess'."
+          "evidence": "Ninguna interfaz en '{scope}' habilita 'http' o 'telnet' en 'allowaccess'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} interfaces sin HTTP/Telnet en 'allowaccess', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} interfaces cumplen ({compliance_score}%).",
-          "evidence": "Interfaces con 'http' o 'telnet' en 'allowaccess' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Interfaces con 'http' o 'telnet' en 'allowaccess' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} interfaces cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} interfaces conformes, 0%).",
-          "evidence": "Interfaces con 'http' o 'telnet' en 'allowaccess' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Interfaces con 'http' o 'telnet' en 'allowaccess' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} interfaces conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin interfaces en este scope).",
-          "evidence": "No se encontraron interfaces para evaluar en '{scope}'."
+          "evidence": "No se encontraron interfaces para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin interfaces en este scope)."
         }
       },
       "description": "Verifica que ninguna interfaz de red permita protocolos administrativos sin cifrar (HTTP o Telnet).",
@@ -1313,20 +1313,20 @@
       "requirement": "Deben existir políticas Local-in activas con 'intf' definido que denieguen tráfico ('action: deny') o restrinjan 'srcaddr' a orígenes específicos (distintos de 'all').",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (se encontraron {passed_count} política(s) Local-in activa(s) conforme(s)).",
-          "evidence": "Existe al menos una política Local-in activa con interfaz definida y origen acotado o acción de denegación."
+          "evidence": "Existe al menos una política Local-in activa con interfaz definida y origen acotado o acción de denegación.",
+          "summary": "En '{scope}', el control cumple (se encontraron {passed_count} política(s) Local-in activa(s) conforme(s))."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple (ninguna política Local-in cumple el criterio requerido).",
-          "evidence": "Políticas Local-in activas sin criterio completo ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas Local-in activas sin criterio completo ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (ninguna política Local-in cumple el criterio requerido)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (no hay políticas Local-in activas que cumplan el criterio).",
-          "evidence": "No se encontraron políticas Local-in activas conformes en '{scope}'."
+          "evidence": "No se encontraron políticas Local-in activas conformes en '{scope}'.",
+          "summary": "En '{scope}', el control no cumple (no hay políticas Local-in activas que cumplan el criterio)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas Local-in activas en este scope).",
-          "evidence": "No existen políticas Local-in habilitadas para evaluar en '{scope}'."
+          "evidence": "No existen políticas Local-in habilitadas para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas Local-in activas en este scope)."
         }
       },
       "description": "Verifica que existan políticas de firewall de tipo Local-in configuradas para restringir el tráfico entrante destinado a la propia máquina.",
@@ -1384,20 +1384,20 @@
       "requirement": "Los puertos 'admin-port' y 'admin-sport' deben ser distintos de los valores por defecto (80, 8080, 443, 8443) y 'admin-https-redirect' debe estar en 'disable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (puertos administrativos personalizados y redirección deshabilitada, 100%).",
-          "evidence": "'admin-port', 'admin-sport' y 'admin-https-redirect' cumplen el criterio."
+          "evidence": "'admin-port', 'admin-sport' y 'admin-https-redirect' cumplen el criterio.",
+          "summary": "En '{scope}', el control cumple (puertos administrativos personalizados y redirección deshabilitada, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (puertos administrativos o redirección no conformes, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (puertos administrativos o redirección no conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin registros aplicables en '{scope}'."
+          "evidence": "Sin registros aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los puertos administrativos por defecto (80 y 443) hayan sido modificados y la redirección HTTP esté deshabilitada.",
@@ -1436,20 +1436,20 @@
       "requirement": "El modo de Alta Disponibilidad ('mode') debe estar configurado en activo-pasivo ('a-p') o activo-activo ('a-a').",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (Alta Disponibilidad configurada en modo 'a-p' o 'a-a', 100%).",
-          "evidence": "El modo HA está activo en 'system ha'."
+          "evidence": "El modo HA está activo en 'system ha'.",
+          "summary": "En '{scope}', el control cumple (Alta Disponibilidad configurada en modo 'a-p' o 'a-a', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones HA con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones HA con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (Alta Disponibilidad no habilitada en modo cluster, 0%).",
-          "evidence": "Configuración HA observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración HA observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (Alta Disponibilidad no habilitada en modo cluster, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración HA en '{scope}'."
+          "evidence": "Sin configuración HA en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el firewall esté integrado en un cluster de Alta Disponibilidad (Active-Passive o Active-Active).",
@@ -1491,20 +1491,20 @@
       "requirement": "En un cluster HA activo, el parámetro 'monitor' debe contener las interfaces de red supervisadas.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (interfaces monitoreadas en HA configuradas, 100%).",
-          "evidence": "El parámetro 'monitor' tiene interfaces definidas en 'system ha'."
+          "evidence": "El parámetro 'monitor' tiene interfaces definidas en 'system ha'.",
+          "summary": "En '{scope}', el control cumple (interfaces monitoreadas en HA configuradas, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones HA con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones HA con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('monitor' sin interfaces configuradas en HA, 0%).",
-          "evidence": "Configuración HA observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración HA observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('monitor' sin interfaces configuradas en HA, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (el dispositivo no está en modo HA activo-pasivo ni activo-activo).",
-          "evidence": "No se cumple la precondición de cluster HA activo en '{scope}'."
+          "evidence": "No se cumple la precondición de cluster HA activo en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (el dispositivo no está en modo HA activo-pasivo ni activo-activo)."
         }
       },
       "description": "Verifica que el cluster HA supervise las interfaces de red críticas para disparar la conmutación por error ante caídas de enlace.",
@@ -1552,20 +1552,20 @@
       "requirement": "En un cluster HA activo, 'ha-mgmt-status' debe estar en 'enable' y 'ha-mgmt-interfaces' debe tener interfaces configuradas.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (interfaz reservada de gestión HA configurada, 100%).",
-          "evidence": "'ha-mgmt-status' está habilitado y 'ha-mgmt-interfaces' tiene interfaces configuradas."
+          "evidence": "'ha-mgmt-status' está habilitado y 'ha-mgmt-interfaces' tiene interfaces configuradas.",
+          "summary": "En '{scope}', el control cumple (interfaz reservada de gestión HA configurada, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones HA con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones HA con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (gestión reservada HA no configurada, 0%).",
-          "evidence": "Configuración HA observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración HA observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (gestión reservada HA no configurada, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (el dispositivo no está en modo HA activo-pasivo ni activo-activo).",
-          "evidence": "No se cumple la precondición de cluster HA activo en '{scope}'."
+          "evidence": "No se cumple la precondición de cluster HA activo en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (el dispositivo no está en modo HA activo-pasivo ni activo-activo)."
         }
       },
       "description": "Verifica que exista una interfaz de gestión dedicada e independiente para cada nodo del cluster de Alta Disponibilidad.",
@@ -1603,20 +1603,20 @@
       "requirement": "No deben existir políticas de firewall en estado 'disable' sin depurar.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas, sin políticas deshabilitadas, 100%).",
-          "evidence": "Todas las políticas en '{scope}' tienen 'status enable'."
+          "evidence": "Todas las políticas en '{scope}' tienen 'status enable'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas, sin políticas deshabilitadas, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas están habilitadas ({compliance_score}%).",
-          "evidence": "Políticas deshabilitadas encontradas ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas deshabilitadas encontradas ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas están habilitadas ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas habilitadas, 0%).",
-          "evidence": "Políticas deshabilitadas encontradas ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas deshabilitadas encontradas ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas habilitadas, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas de firewall configuradas).",
-          "evidence": "No se encontraron políticas de firewall en '{scope}'."
+          "evidence": "No se encontraron políticas de firewall en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas de firewall configuradas)."
         }
       },
       "description": "Verifica que no existan políticas de firewall deshabilitadas acumuladas en la base de reglas sin depurar.",
@@ -1661,20 +1661,20 @@
       "requirement": "Ninguna política activa de aceptación debe utilizar 'ALL' en 'service'; debe restringirse a servicios específicos.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación sin servicio 'ALL', 100%).",
-          "evidence": "Ninguna política activa de aceptación en '{scope}' utiliza 'ALL' como servicio."
+          "evidence": "Ninguna política activa de aceptación en '{scope}' utiliza 'ALL' como servicio.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación sin servicio 'ALL', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas activas de aceptación con servicio 'ALL' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas activas de aceptación con servicio 'ALL' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas cumplen, 0%).",
-          "evidence": "Políticas activas de aceptación con servicio 'ALL' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas activas de aceptación con servicio 'ALL' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas cumplen, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas de aceptación).",
-          "evidence": "No se encontraron políticas activas con 'action accept' en '{scope}'."
+          "evidence": "No se encontraron políticas activas con 'action accept' en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas de aceptación)."
         }
       },
       "description": "Verifica que las políticas que permiten tráfico limiten los servicios a protocolos específicos y no utilicen el comodín 'ALL'.",
@@ -1753,20 +1753,20 @@
       "requirement": "Debe existir al menos una política de denegación activa que bloquee objetos ISDB de amenazas conocidas (Tor-Exit.Node o Malicious-Malicious.Server) en origen o destino.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count} política(s) activa(s) de denegación bloquean amenazas ISDB).",
-          "evidence": "Se encontró al menos una regla activa de denegación que bloquea objetos ISDB de amenazas en '{scope}'."
+          "evidence": "Se encontró al menos una regla activa de denegación que bloquea objetos ISDB de amenazas en '{scope}'.",
+          "summary": "En '{scope}', el control cumple ({passed_count} política(s) activa(s) de denegación bloquean amenazas ISDB)."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple (ninguna política activa bloquea amenazas ISDB).",
-          "evidence": "Políticas de denegación activas sin ISDB de amenazas ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas de denegación activas sin ISDB de amenazas ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (ninguna política activa bloquea amenazas ISDB)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (no se encontraron políticas activas de bloqueo ISDB para amenazas).",
-          "evidence": "No hay políticas activas en '{scope}' que bloqueen 'Tor-Exit.Node', 'Tor-Relay.Node' o 'Malicious-Malicious.Server' mediante ISDB."
+          "evidence": "No hay políticas activas en '{scope}' que bloqueen 'Tor-Exit.Node', 'Tor-Relay.Node' o 'Malicious-Malicious.Server' mediante ISDB.",
+          "summary": "En '{scope}', el control no cumple (no se encontraron políticas activas de bloqueo ISDB para amenazas)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas de denegación activas).",
-          "evidence": "No se encontraron políticas activas con acción distinta de 'accept' en '{scope}'."
+          "evidence": "No se encontraron políticas activas con acción distinta de 'accept' en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas de denegación activas)."
         }
       },
       "description": "Verifica la existencia de políticas de descarte temprano (Action: Deny) vinculadas a bases de datos de amenazas conocidas (ISDB como Tor, Malicious Servers o escáners).",
@@ -1810,20 +1810,20 @@
       "requirement": "Todas las políticas activas deben tener 'logtraffic' configurado en 'all' o 'utm'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas con registro de tráfico, 100%).",
-          "evidence": "Todas las políticas activas en '{scope}' tienen 'logtraffic' en 'all' o 'utm'."
+          "evidence": "Todas las políticas activas en '{scope}' tienen 'logtraffic' en 'all' o 'utm'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas con registro de tráfico, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas activas sin 'logtraffic' en 'all' o 'utm' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas activas sin 'logtraffic' en 'all' o 'utm' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas cumplen, 0%).",
-          "evidence": "Políticas activas sin 'logtraffic' en 'all' o 'utm' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas activas sin 'logtraffic' en 'all' o 'utm' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas cumplen, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas en este scope).",
-          "evidence": "No se encontraron políticas activas para evaluar en '{scope}'."
+          "evidence": "No se encontraron políticas activas para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas en este scope)."
         }
       },
       "description": "Verifica que el registro de tráfico (logtraffic) esté habilitado en todas las políticas activas del firewall.",
@@ -1877,20 +1877,20 @@
       "requirement": "Ninguna política activa de aceptación debe tener simultáneamente 'all' en 'srcaddr' y 'all' en 'dstaddr'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación conformes, 100%).",
-          "evidence": "Ninguna política activa de aceptación en '{scope}' usa 'all' tanto en origen como en destino."
+          "evidence": "Ninguna política activa de aceptación en '{scope}' usa 'all' tanto en origen como en destino.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación conformes, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas con observaciones en origen/destino ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas con observaciones en origen/destino ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas cumplen, 0%).",
-          "evidence": "Políticas con observaciones en origen/destino ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas con observaciones en origen/destino ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas cumplen, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas de aceptación).",
-          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'."
+          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas de aceptación)."
         }
       },
       "description": "Verifica que las políticas de aceptación activas no utilicen simultáneamente 'all' en origen y destino.",
@@ -1934,20 +1934,20 @@
       "requirement": "Los sensores IPS deben tener 'scan-botnet-connections' configurado en 'block'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} sensores IPS con 'scan-botnet-connections block', 100%).",
-          "evidence": "Todos los sensores IPS evaluados en '{scope}' bloquean conexiones de botnet."
+          "evidence": "Todos los sensores IPS evaluados en '{scope}' bloquean conexiones de botnet.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} sensores IPS con 'scan-botnet-connections block', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} sensores IPS cumplen ({compliance_score}%).",
-          "evidence": "Sensores IPS sin 'scan-botnet-connections block' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Sensores IPS sin 'scan-botnet-connections block' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} sensores IPS cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} sensores IPS conformes, 0%).",
-          "evidence": "Sensores IPS sin 'scan-botnet-connections block' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Sensores IPS sin 'scan-botnet-connections block' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} sensores IPS conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin sensores IPS aplicables en este scope).",
-          "evidence": "No se encontraron sensores IPS para evaluar en '{scope}'."
+          "evidence": "No se encontraron sensores IPS para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin sensores IPS aplicables en este scope)."
         }
       },
       "description": "Verifica que los sensores de prevención de intrusiones (IPS) bloqueen activamente las conexiones hacia dominios e IPs de botnets.",
@@ -1988,20 +1988,20 @@
       "requirement": "Todas las políticas activas de aceptación deben tener un perfil 'ips-sensor' asignado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'ips-sensor', 100%).",
-          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen un 'ips-sensor' asignado."
+          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen un 'ips-sensor' asignado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'ips-sensor', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas sin 'ips-sensor' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'ips-sensor' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'ips-sensor', 0%).",
-          "evidence": "Políticas sin 'ips-sensor' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'ips-sensor' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'ips-sensor', 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas de aceptación).",
-          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'."
+          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas de aceptación)."
         }
       },
       "description": "Verifica que todas las políticas que aceptan tráfico tengan un sensor IPS asignado.",
@@ -2043,20 +2043,20 @@
       "requirement": "La actualización automática de firmas debe tener 'status' en 'enable' y 'frequency' en 'automatic'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (actualización automática de firmas habilitada, 100%).",
-          "evidence": "'status' está en 'enable' y 'frequency' en 'automatic'."
+          "evidence": "'status' está en 'enable' y 'frequency' en 'automatic'.",
+          "summary": "En '{scope}', el control cumple (actualización automática de firmas habilitada, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Programaciones con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Programaciones con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (actualización automática no configurada, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (actualización automática no configurada, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración de actualización automática en '{scope}'."
+          "evidence": "Sin configuración de actualización automática en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la descarga automática y programada de firmas de antivirus esté habilitada.",
@@ -2097,20 +2097,20 @@
       "requirement": "Todas las políticas activas de aceptación deben tener un perfil 'av-profile' asignado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'av-profile', 100%).",
-          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen un 'av-profile' asignado."
+          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen un 'av-profile' asignado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'av-profile', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas sin 'av-profile' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'av-profile' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'av-profile', 0%).",
-          "evidence": "Políticas sin 'av-profile' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'av-profile' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'av-profile', 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas de aceptación).",
-          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'."
+          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas de aceptación)."
         }
       },
       "description": "Verifica que todas las políticas de firewall activas apliquen un perfil de protección antivirus al tráfico permitido.",
@@ -2171,20 +2171,20 @@
       "requirement": "Los perfiles antivirus deben tener 'outbreak-prevention-archive-scan' en 'enable' y 'outbreak-prevention' en 'block' para http, ftp y smtp.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles AV con prevención de brotes activa, 100%).",
-          "evidence": "Todos los perfiles antivirus evaluados en '{scope}' cumplen los criterios de outbreak prevention."
+          "evidence": "Todos los perfiles antivirus evaluados en '{scope}' cumplen los criterios de outbreak prevention.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles AV con prevención de brotes activa, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles AV cumplen ({compliance_score}%).",
-          "evidence": "Perfiles AV con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles AV con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles AV cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles AV conformes, 0%).",
-          "evidence": "Perfiles AV con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles AV con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles AV conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin perfiles antivirus configurados en este scope).",
-          "evidence": "No se encontraron perfiles antivirus para evaluar en '{scope}'."
+          "evidence": "No se encontraron perfiles antivirus para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin perfiles antivirus configurados en este scope)."
         }
       },
       "description": "Verifica que los perfiles antivirus utilicen la base de datos de FortiGuard Outbreak Prevention.",
@@ -2220,20 +2220,20 @@
       "requirement": "El parámetro 'machine-learning-detection' debe estar configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('machine-learning-detection' habilitado, 100%).",
-          "evidence": "La detección basada en machine learning está configurada en 'enable'."
+          "evidence": "La detección basada en machine learning está configurada en 'enable'.",
+          "summary": "En '{scope}', el control cumple ('machine-learning-detection' habilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones AV con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones AV con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('machine-learning-detection' no habilitado, 0%).",
-          "evidence": "Configuración AV observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración AV observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('machine-learning-detection' no habilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración antivirus en '{scope}'."
+          "evidence": "Sin configuración antivirus en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el motor antivirus emplee detección heurística y aprendizaje automático para detectar binarios maliciosos desconocidos.",
@@ -2269,20 +2269,20 @@
       "requirement": "El parámetro 'grayware' debe estar configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('grayware' habilitado, 100%).",
-          "evidence": "La detección de grayware está configurada en 'enable'."
+          "evidence": "La detección de grayware está configurada en 'enable'.",
+          "summary": "En '{scope}', el control cumple ('grayware' habilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones AV con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones AV con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('grayware' no habilitado, 0%).",
-          "evidence": "Configuración AV observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración AV observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('grayware' no habilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración antivirus en '{scope}'."
+          "evidence": "Sin configuración antivirus en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la detección de grayware (software potencialmente no deseado) esté habilitada.",
@@ -2319,20 +2319,20 @@
       "requirement": "Los perfiles de filtrado DNS deben tener 'block-botnet' configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles DNS Filter con 'block-botnet enable', 100%).",
-          "evidence": "Todos los perfiles DNS Filter en '{scope}' tienen 'block-botnet' habilitado."
+          "evidence": "Todos los perfiles DNS Filter en '{scope}' tienen 'block-botnet' habilitado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles DNS Filter con 'block-botnet enable', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles DNS Filter cumplen ({compliance_score}%).",
-          "evidence": "Perfiles DNS Filter sin 'block-botnet enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles DNS Filter sin 'block-botnet enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles DNS Filter cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles DNS Filter conformes, 0%).",
-          "evidence": "Perfiles DNS Filter sin 'block-botnet enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles DNS Filter sin 'block-botnet enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles DNS Filter conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin perfiles DNS Filter en este scope).",
-          "evidence": "No se encontraron perfiles DNS Filter para evaluar en '{scope}'."
+          "evidence": "No se encontraron perfiles DNS Filter para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin perfiles DNS Filter en este scope)."
         }
       },
       "description": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de comando y control (C&C).",
@@ -2369,20 +2369,20 @@
       "requirement": "Los perfiles de filtrado DNS deben tener 'log-all-domain' configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles DNS Filter con 'log-all-domain enable', 100%).",
-          "evidence": "Todos los perfiles DNS Filter en '{scope}' registran dominios con 'log-all-domain enable'."
+          "evidence": "Todos los perfiles DNS Filter en '{scope}' registran dominios con 'log-all-domain enable'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles DNS Filter con 'log-all-domain enable', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles DNS Filter cumplen ({compliance_score}%).",
-          "evidence": "Perfiles DNS Filter sin 'log-all-domain enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles DNS Filter sin 'log-all-domain enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles DNS Filter cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles DNS Filter conformes, 0%).",
-          "evidence": "Perfiles DNS Filter sin 'log-all-domain enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles DNS Filter sin 'log-all-domain enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles DNS Filter conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin perfiles DNS Filter en este scope).",
-          "evidence": "No se encontraron perfiles DNS Filter para evaluar en '{scope}'."
+          "evidence": "No se encontraron perfiles DNS Filter para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin perfiles DNS Filter en este scope)."
         }
       },
       "description": "Verifica que los perfiles de filtrado DNS registren todas las consultas procesadas para visibilidad de red.",
@@ -2423,20 +2423,20 @@
       "requirement": "Todas las políticas activas de aceptación deben tener un perfil 'dnsfilter-profile' asignado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'dnsfilter-profile', 100%).",
-          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen 'dnsfilter-profile' configurado."
+          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen 'dnsfilter-profile' configurado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'dnsfilter-profile', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas sin 'dnsfilter-profile' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'dnsfilter-profile' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'dnsfilter-profile', 0%).",
-          "evidence": "Políticas sin 'dnsfilter-profile' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'dnsfilter-profile' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'dnsfilter-profile', 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas de aceptación).",
-          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'."
+          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas de aceptación)."
         }
       },
       "description": "Verifica que las políticas de salida a Internet incorporen un perfil de filtrado DNS.",
@@ -2490,20 +2490,20 @@
       "requirement": "Cada perfil de Application Control debe incluir entradas con 'action: block' para las categorías 2 (P2P) y 6 (Proxy).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles Application Control bloquean categorías 2 y 6, 100%).",
-          "evidence": "Todos los perfiles Application Control en '{scope}' bloquean las categorías 2 y 6."
+          "evidence": "Todos los perfiles Application Control en '{scope}' bloquean las categorías 2 y 6.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles Application Control bloquean categorías 2 y 6, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles Application Control cumplen ({compliance_score}%).",
-          "evidence": "Perfiles Application Control con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles Application Control con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles Application Control cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles Application Control conformes, 0%).",
-          "evidence": "Perfiles Application Control con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles Application Control con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles Application Control conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin perfiles Application Control en este scope).",
-          "evidence": "No se encontraron perfiles Application Control para evaluar en '{scope}'."
+          "evidence": "No se encontraron perfiles Application Control para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin perfiles Application Control en este scope)."
         }
       },
       "description": "Verifica que los perfiles de Application Control contengan reglas con acción 'block' sobre categorías de alto riesgo como P2P o Proxies.",
@@ -2547,20 +2547,20 @@
       "requirement": "Los perfiles de Application Control deben tener 'enforce-default-app-port' configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles Application Control con 'enforce-default-app-port enable', 100%).",
-          "evidence": "Todos los perfiles Application Control aplicables en '{scope}' tienen 'enforce-default-app-port enable'."
+          "evidence": "Todos los perfiles Application Control aplicables en '{scope}' tienen 'enforce-default-app-port enable'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles Application Control con 'enforce-default-app-port enable', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles Application Control cumplen ({compliance_score}%).",
-          "evidence": "Perfiles sin 'enforce-default-app-port enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles sin 'enforce-default-app-port enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles Application Control cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles Application Control conformes, 0%).",
-          "evidence": "Perfiles sin 'enforce-default-app-port enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles sin 'enforce-default-app-port enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles Application Control conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin perfiles Application Control aplicables).",
-          "evidence": "No se encontraron perfiles Application Control para evaluar en '{scope}'."
+          "evidence": "No se encontraron perfiles Application Control para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin perfiles Application Control aplicables)."
         }
       },
       "description": "Verifica que Application Control fuerce la ejecución de aplicaciones exclusivamente en sus puertos estándares declarados.",
@@ -2597,20 +2597,20 @@
       "requirement": "Los perfiles de Application Control deben tener 'unknown-application-log' configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles Application Control con 'unknown-application-log enable', 100%).",
-          "evidence": "Todos los perfiles Application Control en '{scope}' tienen 'unknown-application-log enable'."
+          "evidence": "Todos los perfiles Application Control en '{scope}' tienen 'unknown-application-log enable'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles Application Control con 'unknown-application-log enable', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles Application Control cumplen ({compliance_score}%).",
-          "evidence": "Perfiles sin 'unknown-application-log enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles sin 'unknown-application-log enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles Application Control cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles Application Control conformes, 0%).",
-          "evidence": "Perfiles sin 'unknown-application-log enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles sin 'unknown-application-log enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles Application Control conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin perfiles Application Control en este scope).",
-          "evidence": "No se encontraron perfiles Application Control para evaluar en '{scope}'."
+          "evidence": "No se encontraron perfiles Application Control para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin perfiles Application Control en este scope)."
         }
       },
       "description": "Verifica que se registren las aplicaciones desconocidas (unknown-application-log) en los perfiles de Application Control.",
@@ -2651,20 +2651,20 @@
       "requirement": "Todas las políticas activas de aceptación deben tener un perfil 'application-list' asignado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'application-list', 100%).",
-          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen 'application-list' asignado."
+          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen 'application-list' asignado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'application-list', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas sin 'application-list' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'application-list' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'application-list', 0%).",
-          "evidence": "Políticas sin 'application-list' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'application-list' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'application-list', 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas de aceptación).",
-          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'."
+          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas de aceptación)."
         }
       },
       "description": "Verifica que todas las políticas de firewall activas apliquen un perfil de Application Control al tráfico permitido.",
@@ -2701,20 +2701,20 @@
       "requirement": "Los perfiles de Web Filter deben tener 'web-botnet-traffic-block' configurado en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles Web Filter con 'web-botnet-traffic-block enable', 100%).",
-          "evidence": "Todos los perfiles Web Filter en '{scope}' tienen 'web-botnet-traffic-block enable'."
+          "evidence": "Todos los perfiles Web Filter en '{scope}' tienen 'web-botnet-traffic-block enable'.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} perfiles Web Filter con 'web-botnet-traffic-block enable', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles Web Filter cumplen ({compliance_score}%).",
-          "evidence": "Perfiles Web Filter sin 'web-botnet-traffic-block enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles Web Filter sin 'web-botnet-traffic-block enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} perfiles Web Filter cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles Web Filter conformes, 0%).",
-          "evidence": "Perfiles Web Filter sin 'web-botnet-traffic-block enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Perfiles Web Filter sin 'web-botnet-traffic-block enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} perfiles Web Filter conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin perfiles Web Filter en este scope).",
-          "evidence": "No se encontraron perfiles Web Filter para evaluar en '{scope}'."
+          "evidence": "No se encontraron perfiles Web Filter para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin perfiles Web Filter en este scope)."
         }
       },
       "description": "Verifica que los perfiles de Web Filter bloqueen peticiones HTTP/HTTPS hacia dominios de Botnet C&C.",
@@ -2755,20 +2755,20 @@
       "requirement": "Todas las políticas activas de aceptación deben tener un perfil 'webfilter-profile' asignado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'webfilter-profile', 100%).",
-          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen 'webfilter-profile' asignado."
+          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen 'webfilter-profile' asignado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'webfilter-profile', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas sin 'webfilter-profile' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'webfilter-profile' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'webfilter-profile', 0%).",
-          "evidence": "Políticas sin 'webfilter-profile' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'webfilter-profile' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'webfilter-profile', 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas de aceptación).",
-          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'."
+          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas de aceptación)."
         }
       },
       "description": "Verifica que las políticas de aceptación activas apliquen un perfil de filtrado web.",
@@ -2809,20 +2809,20 @@
       "requirement": "Todas las políticas activas de aceptación deben tener un perfil 'ssl-ssh-profile' asignado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'ssl-ssh-profile', 100%).",
-          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen 'ssl-ssh-profile' asignado."
+          "evidence": "Todas las políticas activas de aceptación en '{scope}' tienen 'ssl-ssh-profile' asignado.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} políticas activas de aceptación con 'ssl-ssh-profile', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%).",
-          "evidence": "Políticas sin 'ssl-ssh-profile' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'ssl-ssh-profile' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} políticas cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'ssl-ssh-profile', 0%).",
-          "evidence": "Políticas sin 'ssl-ssh-profile' asignado ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Políticas sin 'ssl-ssh-profile' asignado ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} políticas con 'ssl-ssh-profile', 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin políticas activas de aceptación).",
-          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'."
+          "evidence": "No se encontraron políticas activas de aceptación en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin políticas activas de aceptación)."
         }
       },
       "description": "Verifica que las políticas de aceptación activas apliquen un perfil de inspección SSL/SSH.",
@@ -2865,20 +2865,20 @@
       "requirement": "El automation-stitch 'Compromised Host Quarantine' debe existir y tener 'status' en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count} automation-stitch de cuarentena habilitado).",
-          "evidence": "Existe un automation-stitch de cuarentena de host comprometido con 'status enable'."
+          "evidence": "Existe un automation-stitch de cuarentena de host comprometido con 'status enable'.",
+          "summary": "En '{scope}', el control cumple ({passed_count} automation-stitch de cuarentena habilitado)."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple (no hay automation-stitch de cuarentena habilitado).",
-          "evidence": "Automation-stitches encontrados sin 'status enable' ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Automation-stitches encontrados sin 'status enable' ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (no hay automation-stitch de cuarentena habilitado)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (no existe automation-stitch de cuarentena habilitado).",
-          "evidence": "No se encontró el automation-stitch de cuarentena habilitado en '{scope}'."
+          "evidence": "No se encontró el automation-stitch de cuarentena habilitado en '{scope}'.",
+          "summary": "En '{scope}', el control no cumple (no existe automation-stitch de cuarentena habilitado)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin automation-stitches de cuarentena configurados).",
-          "evidence": "No se encontraron automation-stitches con los nombres esperados en '{scope}'."
+          "evidence": "No se encontraron automation-stitches con los nombres esperados en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin automation-stitches de cuarentena configurados)."
         }
       },
       "description": "Verifica que el flujo de automatización (stitch) para cuarentena de equipos comprometidos esté activo en el Security Fabric.",
@@ -2919,20 +2919,20 @@
       "requirement": "El Security Fabric ('system/csf') debe tener 'status' en 'enable' y un 'group-name' configurado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (Security Fabric habilitado y con grupo configurado, 100%).",
-          "evidence": "'status' está en 'enable' y 'group-name' está configurado en 'system csf'."
+          "evidence": "'status' está en 'enable' y 'group-name' está configurado en 'system csf'.",
+          "summary": "En '{scope}', el control cumple (Security Fabric habilitado y con grupo configurado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones Security Fabric con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones Security Fabric con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (Security Fabric no configurado o inhabilitado, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (Security Fabric no configurado o inhabilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración de Security Fabric en '{scope}'."
+          "evidence": "Sin configuración de Security Fabric en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el Security Fabric (CSF) esté configurado con un nombre de grupo válido.",
@@ -2986,20 +2986,20 @@
       "requirement": "Si el portal SSL VPN está habilitado ('status: enable'), 'servercert' debe ser un certificado firmado por CA confiable (distinto de Fortinet_Factory o self-sign). Si 'status' es 'disable', cumple.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (certificado SSL VPN válido o portal deshabilitado, 100%).",
-          "evidence": "La configuración de SSL VPN en '{scope}' cumple el criterio de certificado o estado."
+          "evidence": "La configuración de SSL VPN en '{scope}' cumple el criterio de certificado o estado.",
+          "summary": "En '{scope}', el control cumple (certificado SSL VPN válido o portal deshabilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones SSL VPN con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones SSL VPN con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (certificado SSL VPN no conforme, 0%).",
-          "evidence": "Configuraciones SSL VPN con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones SSL VPN con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (certificado SSL VPN no conforme, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica en esta versión o scope.",
-          "evidence": "Sin configuración SSL VPN aplicable en '{scope}'."
+          "evidence": "Sin configuración SSL VPN aplicable en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica en esta versión o scope."
         }
       },
       "description": "Verifica que el portal SSL VPN (si está habilitado) utilice un certificado digital firmado por una Autoridad Certificadora (CA) válida en lugar del certificado de fábrica.",
@@ -3057,20 +3057,20 @@
       "requirement": "Si SSL VPN está habilitado, 'ssl-min-proto-ver' debe ser 'tls1-2' o 'tls1-3' y 'algorithm' debe ser 'high'. Si 'status' es 'disable', cumple.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (protocolos TLS y cifrado SSL VPN conformes o deshabilitados, 100%).",
-          "evidence": "La configuración SSL VPN en '{scope}' cumple los parámetros de TLS y algoritmo."
+          "evidence": "La configuración SSL VPN en '{scope}' cumple los parámetros de TLS y algoritmo.",
+          "summary": "En '{scope}', el control cumple (protocolos TLS y cifrado SSL VPN conformes o deshabilitados, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones SSL VPN con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones SSL VPN con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (parámetros TLS/cifrado SSL VPN no conformes, 0%).",
-          "evidence": "Configuraciones SSL VPN con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones SSL VPN con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (parámetros TLS/cifrado SSL VPN no conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica en esta versión o scope.",
-          "evidence": "Sin configuración SSL VPN aplicable en '{scope}'."
+          "evidence": "Sin configuración SSL VPN aplicable en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica en esta versión o scope."
         }
       },
       "description": "Verifica que las conexiones SSL VPN (cuando el servicio está habilitado) utilicen exclusivamente TLS 1.2 o TLS 1.3 con algoritmos de cifrado de alta seguridad.",
@@ -3114,20 +3114,20 @@
       "requirement": "La propuesta criptográfica ('proposal') de cada túnel IPsec Fase 1 no debe incluir algoritmos débiles (des, 3des, md5, sha1).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} túneles IPsec Fase 1 con algoritmos robustos, 100%).",
-          "evidence": "Ningún túnel IPsec Fase 1 en '{scope}' usa DES, 3DES, MD5 o SHA1."
+          "evidence": "Ningún túnel IPsec Fase 1 en '{scope}' usa DES, 3DES, MD5 o SHA1.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} túneles IPsec Fase 1 con algoritmos robustos, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} túneles IPsec cumplen ({compliance_score}%).",
-          "evidence": "Túneles IPsec con algoritmos débiles ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Túneles IPsec con algoritmos débiles ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} túneles IPsec cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} túneles IPsec conformes, 0%).",
-          "evidence": "Túneles IPsec con algoritmos débiles ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Túneles IPsec con algoritmos débiles ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} túneles IPsec conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin túneles IPsec Fase 1 en este scope).",
-          "evidence": "No se encontraron túneles IPsec Fase 1 para evaluar en '{scope}'."
+          "evidence": "No se encontraron túneles IPsec Fase 1 para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin túneles IPsec Fase 1 en este scope)."
         }
       },
       "description": "Verifica que los túneles IPsec Fase 1 no utilicen cifrados ni algoritmos hash débiles (DES, 3DES, MD5, SHA1).",
@@ -3171,20 +3171,20 @@
       "requirement": "Los grupos Diffie-Hellman ('dhgrp') en IPsec Fase 1 deben ser >= 14 y excluir los grupos débiles 1, 2 y 5.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} túneles IPsec con grupos DH robustos, 100%).",
-          "evidence": "Ningún túnel IPsec Fase 1 en '{scope}' utiliza los grupos DH 1, 2 o 5."
+          "evidence": "Ningún túnel IPsec Fase 1 en '{scope}' utiliza los grupos DH 1, 2 o 5.",
+          "summary": "En '{scope}', el control cumple ({passed_count}/{evaluated_count} túneles IPsec con grupos DH robustos, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} túneles IPsec cumplen ({compliance_score}%).",
-          "evidence": "Túneles IPsec con grupos DH débiles ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Túneles IPsec con grupos DH débiles ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} túneles IPsec cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (0/{evaluated_count} túneles IPsec conformes, 0%).",
-          "evidence": "Túneles IPsec con grupos DH débiles ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Túneles IPsec con grupos DH débiles ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (0/{evaluated_count} túneles IPsec conformes, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin túneles IPsec Fase 1 en este scope).",
-          "evidence": "No se encontraron túneles IPsec Fase 1 para evaluar en '{scope}'."
+          "evidence": "No se encontraron túneles IPsec Fase 1 para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin túneles IPsec Fase 1 en este scope)."
         }
       },
       "description": "Verifica que los túneles IPsec Fase 1 excluyan grupos Diffie-Hellman débiles (1, 2 y 5).",
@@ -3229,20 +3229,20 @@
       "requirement": "El umbral 'auth-lockout-threshold' debe estar entre 1 y 5 intentos, y 'auth-lockout-duration' debe ser mayor o igual a 300 segundos.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (bloqueo por intentos fallidos de autenticación conforme, 100%).",
-          "evidence": "'auth-lockout-threshold' y 'auth-lockout-duration' cumplen los valores requeridos."
+          "evidence": "'auth-lockout-threshold' y 'auth-lockout-duration' cumplen los valores requeridos.",
+          "summary": "En '{scope}', el control cumple (bloqueo por intentos fallidos de autenticación conforme, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (bloqueo por intentos fallidos no conforme, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (bloqueo por intentos fallidos no conforme, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica (sin configuración de usuarios en este scope).",
-          "evidence": "No se encontraron registros de 'user/setting' para evaluar en '{scope}'."
+          "evidence": "No se encontraron registros de 'user/setting' para evaluar en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica (sin configuración de usuarios en este scope)."
         }
       },
       "description": "Verifica que el umbral de bloqueo de autenticación de usuarios locales sea de máximo 5 intentos y el periodo de bloqueo alcance al menos 300 segundos.",
@@ -3278,20 +3278,20 @@
       "requirement": "El filtro de registro de eventos ('event') debe estar en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (registro de eventos habilitado, 100%).",
-          "evidence": "'event' está configurado en 'enable' en 'log/eventfilter'."
+          "evidence": "'event' está configurado en 'enable' en 'log/eventfilter'.",
+          "summary": "En '{scope}', el control cumple (registro de eventos habilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Filtros de eventos con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Filtros de eventos con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (registro de eventos deshabilitado, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (registro de eventos deshabilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración de 'log/eventfilter' en '{scope}'."
+          "evidence": "Sin configuración de 'log/eventfilter' en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el registro de eventos del sistema esté habilitado de forma global en los filtros de logs.",
@@ -3327,20 +3327,20 @@
       "requirement": "El almacenamiento local de logs en disco ('status') debe estar en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (almacenamiento local de logs en disco habilitado, 100%).",
-          "evidence": "'status' está en 'enable' en 'log disk setting'."
+          "evidence": "'status' está en 'enable' en 'log disk setting'.",
+          "summary": "En '{scope}', el control cumple (almacenamiento local de logs en disco habilitado, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (almacenamiento local de logs en disco deshabilitado, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (almacenamiento local de logs en disco deshabilitado, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración de disco para logs en '{scope}'."
+          "evidence": "Sin configuración de disco para logs en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el almacenamiento local de logs en disco se encuentre habilitado.",
@@ -3376,20 +3376,20 @@
       "requirement": "El cifrado de transmisión hacia FortiAnalyzer ('enc-algorithm') debe estar en 'high'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple ('enc-algorithm' configurado en 'high', 100%).",
-          "evidence": "La transmisión hacia FortiAnalyzer usa cifrado 'high'."
+          "evidence": "La transmisión hacia FortiAnalyzer usa cifrado 'high'.",
+          "summary": "En '{scope}', el control cumple ('enc-algorithm' configurado en 'high', 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple ('enc-algorithm' distinto de 'high', 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple ('enc-algorithm' distinto de 'high', 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración de FortiAnalyzer en '{scope}'."
+          "evidence": "Sin configuración de FortiAnalyzer en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la transmisión de logs hacia FortiAnalyzer o FortiManager utilice cifrado alto para proteger su confidencialidad.",
@@ -3425,20 +3425,20 @@
       "requirement": "La transmisión confiable hacia FortiAnalyzer ('reliable') debe estar en 'enable'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (transmisión confiable a FortiAnalyzer habilitada, 100%).",
-          "evidence": "'reliable' está en 'enable' en 'log fortianalyzer setting'."
+          "evidence": "'reliable' está en 'enable' en 'log fortianalyzer setting'.",
+          "summary": "En '{scope}', el control cumple (transmisión confiable a FortiAnalyzer habilitada, 100%)."
         },
         "partial": {
-          "finding": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%).",
-          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuraciones con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', cumplimiento parcial: {passed_count}/{evaluated_count} cumplen ({compliance_score}%)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (transmisión confiable a FortiAnalyzer deshabilitada, 0%).",
-          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Configuración observada ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (transmisión confiable a FortiAnalyzer deshabilitada, 0%)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuración de FortiAnalyzer en '{scope}'."
+          "evidence": "Sin configuración de FortiAnalyzer en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el modo de transmisión confiable (TCP/OFTP) esté habilitado hacia FortiAnalyzer.",
@@ -3504,20 +3504,20 @@
       "requirement": "Al menos uno de los colectores centralizados (FortiAnalyzer, Syslog o FortiGuard Cloud) debe tener 'status: enable' y un 'server' configurado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple (al menos {passed_count} colector(es) centralizado(s) activo(s) configurado(s)).",
-          "evidence": "Existe al menos un destino de logging centralizado habilitado y configurado en '{scope}'."
+          "evidence": "Existe al menos un destino de logging centralizado habilitado y configurado en '{scope}'.",
+          "summary": "En '{scope}', el control cumple (al menos {passed_count} colector(es) centralizado(s) activo(s) configurado(s))."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple (ningún colector centralizado cumple el criterio).",
-          "evidence": "Destinos de logging con observaciones ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Destinos de logging con observaciones ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple (ningún colector centralizado cumple el criterio)."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple (no hay colector centralizado activo y configurado).",
-          "evidence": "Ningún colector centralizado (FortiAnalyzer, Syslog o FortiGuard) cumple en '{scope}'."
+          "evidence": "Ningún colector centralizado (FortiAnalyzer, Syslog o FortiGuard) cumple en '{scope}'.",
+          "summary": "En '{scope}', el control no cumple (no hay colector centralizado activo y configurado)."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "Sin configuraciones de logging centralizado aplicables en '{scope}'."
+          "evidence": "Sin configuraciones de logging centralizado aplicables en '{scope}'.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el envío de eventos a un colector centralizado (FortiAnalyzer, Syslog o FortiGate Cloud) se encuentre habilitado y configurado.",

@@ -66,6 +66,7 @@ DEFAULT_HARDENING_PRESENTATION_CATALOG = HardeningPresentationCatalog(
         "scope": "Ámbito",
         "status": "Estado",
         "severity": "Severidad",
+        "summary": "Resumen del control",
         "observed_result": "Resultado observado",
         "technical_evidence": "Evidencia técnica",
         "missing_evidence_fields": "Sin campos disponibles",
@@ -255,6 +256,7 @@ def finding_fields(
     seen_values = {_normalized_field(value) for _, value in fields}
     if same_control_and_criterion:
         seen_values.add(_normalized_field(criterion))
+    summary = details.get("summary")
     observed_summary = details.get("finding_translation") or getattr(finding, "reason", None)
     original_evidence = details.get("evidence_summary")
     technical_evidence = _collection_evidence_summary(details.get("evidence"), catalog)
@@ -267,7 +269,10 @@ def finding_fields(
         technical_evidence = original_evidence
     defaulted_fields = getattr(finding, "defaulted_fields", None) or {}
     for label, value in (
-        (labels["observed_result"], observed_summary),
+        (
+            labels["summary"] if summary else labels["observed_result"],
+            summary or observed_summary,
+        ),
         (labels["technical_evidence"], technical_evidence),
         (labels["risk_purpose"], finding.rule_rationale),
         (

@@ -115,23 +115,47 @@ def render_deterministic_result(
         "failed": "En '{scope}', el control no cumple.",
         "not_applicable": "En '{scope}', el control no aplica.",
     }
-    finding = state.get("finding") or default_findings[bucket]
-    summary = state.get("evidence") or (
+    default_summaries = {
+        "passed": "El control cumple.",
+        "partial": "Cumplimiento parcial: {passed_count}/{evaluated_count} elementos conformes.",
+        "failed": "El control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
+        "not_applicable": "El control no aplica: {reason}.",
+    }
+    finding_template = state.get("finding") or default_findings[bucket]
+    summary_template = (
+        state.get("summary")
+        or state.get("finding")
+        or default_summaries[bucket]
+    )
+    evidence_template = state.get("evidence") or (
         "{reason}\n\n{failed_items_summary}" if blocks else "{reason}"
     )
     if result.status == "PARTIAL" and result.condition_counts is not None:
         passed, total = result.condition_counts
-        finding = f"En '{{scope}}', el control cumple parcialmente: {passed}/{total} condiciones principales cumplen."
-        summary = "{reason}\n\n{failed_items_summary}" if blocks else "{reason}"
+        finding_template = (
+            f"En '{{scope}}', el control cumple parcialmente: "
+            f"{passed}/{total} condiciones principales cumplen."
+        )
+        summary_template = finding_template
+        evidence_template = (
+            "{reason}\n\n{failed_items_summary}" if blocks else "{reason}"
+        )
     elif (
         result.status == "FAILED"
         and result.compliance_score > 0
         and templates.get("use_for_nonzero_score") is not True
     ):
-        finding = "En '{scope}', el control no cumple ({compliance_score}%)."
-        summary = "{reason}\n\n{failed_items_summary}" if blocks else "{reason}"
+        finding_template = "En '{scope}', el control no cumple ({compliance_score}%)."
+        summary_template = finding_template
+        evidence_template = (
+            "{reason}\n\n{failed_items_summary}" if blocks else "{reason}"
+        )
+    summary = summary_template.format_map(values)
+    if "summary" in state and "finding" not in state:
+        finding_template = summary_template
     return {
         "evidence": evidence,
-        "finding_translation": finding.format_map(values),
-        "evidence_summary": summary.format_map(values).strip("\r\n"),
+        "summary": summary,
+        "finding_translation": finding_template.format_map(values),
+        "evidence_summary": evidence_template.format_map(values).strip("\r\n"),
     }

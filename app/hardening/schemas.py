@@ -125,6 +125,7 @@ class FindingDetailsResponse(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     evidence: Optional[List[FindingEvidenceGroupResponse]] = None
+    summary: Optional[str] = None
     finding_translation: Optional[str] = None
     evidence_summary: Optional[str] = None
 

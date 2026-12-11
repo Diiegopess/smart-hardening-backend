@@ -32,20 +32,20 @@
       "requirement": "Verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica. Resultado: cumple."
+          "evidence": "Verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el hostname del dispositivo haya sido personalizado respecto a los valores genéricos de fábrica.",
@@ -94,20 +94,20 @@
       "requirement": "Verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos. Resultado: cumple."
+          "evidence": "Verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la sincronización horaria mediante NTP esté habilitada con FortiGuard o servidores corporativos.",
@@ -173,20 +173,20 @@
       "requirement": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0. Resultado: cumple."
+          "evidence": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los servidores DNS primario y secundario estén configurados con direcciones IP válidas y distintas de 0.0.0.0.",
@@ -232,20 +232,20 @@
       "requirement": "Verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas. Resultado: cumple."
+          "evidence": "Verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que las interfaces con rol WAN no expongan servicios administrativos hacia redes externas.",
@@ -283,20 +283,20 @@
       "requirement": "Prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo. Resultado: cumple."
+          "evidence": "Prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Prohíbe HTTP y Telnet en el parámetro allowaccess de todas las interfaces del dispositivo.",
@@ -331,20 +331,20 @@
       "requirement": "Verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada. Resultado: cumple."
+          "evidence": "Verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la redirección automática de HTTP a HTTPS en la administración esté deshabilitada.",
@@ -382,20 +382,20 @@
       "requirement": "Limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos). Resultado: cumple."
+          "evidence": "Limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos). Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos).\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos).\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Limita el tiempo de inactividad de sesiones administrativas a menos de 10 minutos (recomendado 5 minutos).",
@@ -480,20 +480,20 @@
       "requirement": "Verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto. Resultado: cumple."
+          "evidence": "Verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los puertos HTTP (80), HTTPS (443) y SSH (22) administrativos hayan sido cambiados de sus valores por defecto.",
@@ -531,20 +531,20 @@
       "requirement": "Verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales. Resultado: cumple."
+          "evidence": "Verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la cuenta administrativa predeterminada 'admin' se encuentre deshabilitada en favor de cuentas nominales.",
@@ -579,20 +579,20 @@
       "requirement": "Verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1. Resultado: cumple."
+          "evidence": "Verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que todas las cuentas administrativas restrinjan el acceso mediante subredes específicas en trusthost1.",
@@ -626,20 +626,20 @@
       "requirement": "Verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones. Resultado: cumple."
+          "evidence": "Verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los administradores tengan asignado un perfil de acceso explícito (accprofile) acorde a sus funciones.",
@@ -691,20 +691,20 @@
       "requirement": "Verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización. Resultado: cumple."
+          "evidence": "Verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la política de contraseñas esté habilitada con complejidad, longitud mínima y sin reutilización.",
@@ -747,20 +747,20 @@
       "requirement": "Verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos. Resultado: cumple."
+          "evidence": "Verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el umbral de reintentos fallidos administrativos sea de máximo 3 y el bloqueo dure al menos 60 segundos.",
@@ -804,20 +804,20 @@
       "requirement": "Detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2). Resultado: cumple."
+          "evidence": "Detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2). Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2).\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2).\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Detecta cuentas administrativas que conservan hashes heredados SHA256 (SH2) en lugar de PBKDF2 (PB2).",
@@ -856,20 +856,20 @@
       "requirement": "Verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall. Resultado: cumple."
+          "evidence": "Verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que existan políticas local-in activas para controlar el tráfico dirigido al propio firewall.",
@@ -904,20 +904,20 @@
       "requirement": "Verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles. Resultado: cumple."
+          "evidence": "Verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que strong-crypto esté habilitado para bloquear algoritmos criptográficos débiles.",
@@ -952,20 +952,20 @@
       "requirement": "Verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy. Resultado: cumple."
+          "evidence": "Verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que ssl-static-key-ciphers esté deshabilitado para garantizar Perfect Forward Secrecy.",
@@ -1004,20 +1004,20 @@
       "requirement": "Verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3. Resultado: cumple."
+          "evidence": "Verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la consola administrativa HTTPS utilice únicamente TLS 1.2 o TLS 1.3.",
@@ -1057,20 +1057,20 @@
       "requirement": "Verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada. Resultado: cumple."
+          "evidence": "Verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la carga automática de configuraciones e imágenes por puerto USB esté deshabilitada.",
@@ -1105,20 +1105,20 @@
       "requirement": "Verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone. Resultado: cumple."
+          "evidence": "Verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que las actualizaciones automáticas de parches de mantenimiento estén activas en equipos standalone.",
@@ -1157,20 +1157,20 @@
       "requirement": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo. Resultado: cumple."
+          "evidence": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que no existan comunidades SNMPv1 o SNMPv2c activas en el dispositivo.",
@@ -1209,20 +1209,20 @@
       "requirement": "Verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos. Resultado: cumple."
+          "evidence": "Verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los usuarios SNMPv3 utilicen autenticación y cifrado (auth-priv) con hosts de monitoreo definidos.",
@@ -1281,20 +1281,20 @@
       "requirement": "Verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory. Resultado: cumple."
+          "evidence": "Verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el portal SSL VPN utilice un certificado firmado por una CA confiable en lugar de Fortinet_Factory.",
@@ -1338,20 +1338,20 @@
       "requirement": "Verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos. Resultado: cumple."
+          "evidence": "Verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el bloqueo por intentos fallidos de usuarios finales esté configurado en máximo 5 intentos y al menos 300 segundos.",
@@ -1402,20 +1402,20 @@
       "requirement": "Verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación. Resultado: cumple."
+          "evidence": "Verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que las cuentas de usuario locales activas tengan habilitado un segundo factor de autenticación.",
@@ -1450,20 +1450,20 @@
       "requirement": "Verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas. Resultado: cumple."
+          "evidence": "Verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que las zonas de red tengan configurado intrazone en 'deny' para exigir inspección mediante políticas explícitas.",
@@ -1516,20 +1516,20 @@
       "requirement": "Verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino. Resultado: cumple."
+          "evidence": "Verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que las políticas de aceptación activas no utilicen 'all' simultáneamente en origen y destino.",
@@ -1570,20 +1570,20 @@
       "requirement": "Verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'. Resultado: cumple."
+          "evidence": "Verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que las políticas de aceptación activas limiten el tráfico a servicios específicos en lugar de permitir 'ALL'.",
@@ -1624,20 +1624,20 @@
       "requirement": "Verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm). Resultado: cumple."
+          "evidence": "Verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm). Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm).\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm).\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que todas las políticas de firewall activas registren el tráfico procesado (all o utm).",
@@ -1672,20 +1672,20 @@
       "requirement": "Verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM. Resultado: cumple."
+          "evidence": "Verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que existan políticas DoS activas para mitigar inundaciones y escaneos antes de la inspección UTM.",
@@ -1724,20 +1724,20 @@
       "requirement": "Verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas. Resultado: cumple."
+          "evidence": "Verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que las interfaces sin dirección IP ni VLANs asociadas se encuentren administrativamente deshabilitadas.",
@@ -1780,20 +1780,20 @@
       "requirement": "Verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada. Resultado: cumple."
+          "evidence": "Verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la actualización automática de bases de datos de firmas FortiGuard esté habilitada.",
@@ -1828,20 +1828,20 @@
       "requirement": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C. Resultado: cumple."
+          "evidence": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los perfiles de filtrado DNS bloqueen resoluciones hacia dominios maliciosos de Botnet C&C.",
@@ -1881,20 +1881,20 @@
       "requirement": "Verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus. Resultado: cumple."
+          "evidence": "Verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que la detección heurística/ML y de grayware esté activa en la configuración global de Antivirus.",
@@ -1949,20 +1949,20 @@
       "requirement": "Verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control).",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control). Resultado: cumple."
+          "evidence": "Verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control). Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control).\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control).\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que las políticas de aceptación activas apliquen perfiles de inspección (IPS, AV, DNS Filter o App Control).",
@@ -2025,20 +2025,20 @@
       "requirement": "Verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado. Resultado: cumple."
+          "evidence": "Verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que SSL VPN exija TLS 1.2 o superior y cifrado de alta seguridad cuando está habilitado.",
@@ -2083,20 +2083,20 @@
       "requirement": "Verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros. Resultado: cumple."
+          "evidence": "Verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los túneles IPsec Fase 1 excluyan algoritmos débiles (DES, 3DES, MD5, SHA1) y grupos DH inseguros.",
@@ -2131,20 +2131,20 @@
       "requirement": "Verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1. Resultado: cumple."
+          "evidence": "Verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los túneles IPsec utilicen IKEv2 en lugar del protocolo heredado IKEv1.",
@@ -2189,20 +2189,20 @@
       "requirement": "Verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada. Resultado: cumple."
+          "evidence": "Verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que los clústeres HA (A-P o A-A) monitoreen interfaces críticas y cuenten con interfaz de gestión dedicada.",
@@ -2246,20 +2246,20 @@
       "requirement": "Verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto.",
       "output_template": {
         "passed": {
-          "finding": "En '{scope}', el control cumple.",
-          "evidence": "Verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto. Resultado: cumple."
+          "evidence": "Verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto. Resultado: cumple.",
+          "summary": "En '{scope}', el control cumple."
         },
         "partial": {
-          "finding": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes.",
-          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}"
+          "evidence": "Elementos no conformes ({failed_count}):\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple: {passed_count}/{evaluated_count} elementos conformes."
         },
         "failed": {
-          "finding": "En '{scope}', el control no cumple.",
-          "evidence": "Verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto.\n{reason}\n\n{failed_items_summary}"
+          "evidence": "Verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto.\n{reason}\n\n{failed_items_summary}",
+          "summary": "En '{scope}', el control no cumple."
         },
         "not_applicable": {
-          "finding": "En '{scope}', el control no aplica.",
-          "evidence": "No hay elementos aplicables para este control."
+          "evidence": "No hay elementos aplicables para este control.",
+          "summary": "En '{scope}', el control no aplica."
         }
       },
       "description": "Verifica que el registro de eventos esté activo y que el envío a FortiAnalyzer utilice cifrado alto.",

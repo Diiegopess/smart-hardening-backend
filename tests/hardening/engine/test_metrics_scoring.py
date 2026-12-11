@@ -102,6 +102,7 @@ def test_deterministic_rule_renders_partial_failure_and_scores_controls():
             "remediation": "config system zone\n    set intrazone deny\nend",
             "output_template": {
                 "partial": {
+                    "summary": "Resumen: {passed_count}/{evaluated_count} zonas.",
                     "finding": "En {scope}: {passed_count}/{evaluated_count} zonas.",
                     "evidence": "Fallan {failed_count}:\n{failed_items_summary}",
                 }
@@ -122,6 +123,7 @@ def test_deterministic_rule_renders_partial_failure_and_scores_controls():
     assert finding["compliance_score"] == 50.0
     assert summary.score == 50.0
     assert summary.total_partial == 1
+    assert finding["details"]["summary"] == "Resumen: 1/2 zonas."
     assert finding["details"]["finding_translation"] == "En root: 1/2 zonas."
     assert "unsafe" in finding["details"]["evidence_summary"]
     assert "current_value" not in finding
