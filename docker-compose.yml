@@ -1,0 +1,61 @@
+services:
+  # --- SERVICIO 1: Base de Datos PostgreSQL ---
+  postgres:
+    image: postgres:16-alpine
+    container_name: smart_hardening_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the environment or .env}
+      POSTGRES_DB: ${POSTGRES_DB:-smart_hardening_db}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - smart_hardening_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-smart_hardening_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- SERVICIO 2: Redis (Streams + Cache) ---
+  redis:
+    image: redis:7-alpine
+    container_name: smart_hardening_redis
+    restart: always
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - smart_hardening_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- SERVICIO 3: Aplicación FastAPI ---
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smart_hardening_api
+    restart: always
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the environment or .env}@postgres:5432/${POSTGRES_DB:-smart_hardening_db}"
+      REDIS_URL: "redis://redis:6379/0"
+    volumes:
+      - ./app:/app/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  smart_hardening_postgres_data:
+  smart_hardening_redis_data:

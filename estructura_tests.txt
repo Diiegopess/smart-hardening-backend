@@ -1,0 +1,143 @@
+estructura del directorio de pruebas (TESTS)
+
+tests/
+├── activity/
+│   ├── __init__.py
+│   ├── test_activity_api.py
+│   ├── test_activity_domain.py
+│   └── test_worm_immutability.py
+├── auth/
+│   ├── __init__.py
+│   ├── test_auth_cookies.py
+│   ├── test_auth_flows.py
+│   ├── test_auth_token_fixtures.py
+│   ├── test_break_glass.py
+│   ├── test_google_oauth.py
+│   ├── test_google_transport.py
+│   ├── test_password_reset.py
+│   ├── test_password_setup.py
+│   └── test_token_revocation.py
+├── clients/
+│   ├── __init__.py
+│   ├── test_client_tenant_listing.py
+│   ├── test_clients_domain.py
+│   └── test_multitenant_isolation.py
+├── core/
+│   ├── __init__.py
+│   ├── test_event_router.py
+│   ├── test_exception_handlers.py
+│   └── test_security.py
+├── devices/
+│   ├── __init__.py
+│   ├── test_admin_tenant_visibility.py
+│   ├── test_device_client_assignment.py
+│   ├── test_device_client_update_api.py
+│   ├── test_device_config_refresh.py
+│   ├── test_device_domain_invariants.py
+│   ├── test_device_factory.py
+│   ├── test_device_registration.py
+│   ├── test_device_reregistration.py
+│   ├── test_device_schemas.py
+│   ├── test_device_synchronization.py
+│   ├── test_devices_api.py
+│   ├── test_devices_service.py
+│   ├── test_interface_repository.py
+│   ├── test_network_coordinates.py
+│   └── test_vdom_synchronization.py
+├── hardening/
+│   ├── data/
+│   │   ├── __init__.py
+│   │   ├── fortios_chasis_sample.conf
+│   │   └── fortios_vdoms_sample.conf
+│   ├── engine/
+│   │   ├── __init__.py
+│   │   ├── test_collection_disjoint_tokens.py
+│   │   ├── test_declarative_pipeline.py
+│   │   ├── test_metrics_scoring.py
+│   │   ├── test_operators.py
+│   │   └── test_partition.py
+│   ├── parsers/
+│   │   ├── __init__.py
+│   │   ├── test_absence_defaults.py
+│   │   ├── test_extraction_catalog_coverage.py
+│   │   ├── test_extraction_catalog_pilot.py
+│   │   ├── test_fortios_conf_parser.py
+│   │   ├── test_serial_detection.py
+│   │   ├── test_structural_parsing.py
+│   │   └── test_vdom_isolation.py
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── test_backup_audit_service.py
+│   │   ├── test_enabled_state_and_maintenance_role.py
+│   │   ├── test_hardening_exporters.py
+│   │   ├── test_hardening_service.py
+│   │   ├── test_hardening_service_invariants.py
+│   │   ├── test_hardening_tenant_invariants.py
+│   │   ├── test_live_audit_coordination.py
+│   │   ├── test_live_audit_service.py
+│   │   ├── test_live_system_snapshot_refresh.py
+│   │   ├── test_profile_hard_delete.py
+│   │   ├── test_report_query_service.py
+│   │   ├── test_rule_resolver.py
+│   │   ├── test_system_profile_snapshots.py
+│   │   └── test_wan_collection.py
+│   ├── __init__.py
+│   ├── test_benchmark_scopes.py
+│   ├── test_presenters.py
+│   ├── test_report_list_response.py
+│   └── test_response_schemas.py
+├── infrastructure/
+│   ├── db/
+│   │   ├── __init__.py
+│   │   └── test_db_connection.py
+│   ├── fortinet/
+│   │   ├── data/
+│   │   │   ├── __init__.py
+│   │   │   ├── cmbd_system_global.json
+│   │   │   ├── cmbs_system_interface.json
+│   │   │   └── test_fortinet_network_normalizer.py
+│   │   ├── __init__.py
+│   │   ├── test_fortinet_fetcher.py
+│   │   ├── test_fortinet_provider.py
+│   │   ├── test_fortinet_transport_security.py
+│   │   ├── test_network_normalizer.py
+│   │   ├── test_prober.py
+│   │   ├── test_syntax_dialects.py
+│   │   └── test_wan_route_detection.py
+│   ├── redis/
+│   │   └── __init__.py
+│   ├── __init__.py
+│   ├── test_email_service.py
+│   └── test_resource_adapters.py
+├── smoke/
+│   ├── __init__.py
+│   ├── test_architecture.py
+│   ├── test_config.py
+│   ├── test_critical_flow.py
+│   ├── test_lifecycle.py
+│   ├── test_migrations.py
+│   └── test_startup.py
+├── support/
+│   ├── factories/
+│   │   ├── __init__.py
+│   │   ├── client_factory.py
+│   │   ├── device_factory.py
+│   │   ├── hardening_factory.py
+│   │   ├── user_factory.py
+│   │   └── vdom_factory.py
+│   ├── fakes/
+│   │   ├── __init__.py
+│   │   ├── fake_event_bus.py
+│   │   └── fake_fortinet_client.py
+│   ├── __init__.py
+│   ├── auth_helpers.py
+│   └── test_support_helpers.py
+├── users/
+│   ├── __init__.py
+│   ├── test_last_admin_standing.py
+│   ├── test_registration_workflow.py
+│   ├── test_user_approval_routes.py
+│   ├── test_user_service.py
+│   └── test_users_api.py
+├── __init__.py
+└── conftest.py
